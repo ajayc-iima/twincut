@@ -1,0 +1,66 @@
+{
+ "run_at": "2026-11-30 00:00",
+ "protocol": "results/test_fold_preregistration.json",
+ "spectra": 17556,
+ "molecules": 2995,
+ "sodiated": 3490,
+ "shortlist_recall": 0.867053998632946,
+ "systems": {
+  "two-expert cascade (12 weights)": {
+   "tie_credited": {
+    "top1": 0.5453437887648414,
+    "top5": 0.7393239592487713,
+    "top20": 0.8414515110089273,
+    "top1_ci": [
+     0.5074035020700769,
+     0.580480334797835
+    ],
+    "top1_macro": 0.6295291818128568,
+    "protonated": 0.601450305701692,
+    "sodiated": 0.31921362623368355
+   },
+   "leaderboard_tie_convention": {
+    "top1": 0.5453975848712691,
+    "top5": 0.739462292093871,
+    "top20": 0.8414217361585783,
+    "top1_count": 9575
+   }
+  },
+  "MIST cosine": {
+   "tie_credited": {
+    "top1": 0.4023250161021059,
+    "top5": 0.5908092765798264,
+    "top20": 0.7360785599264572,
+    "top1_ci": [
+     0.37129373822915934,
+     0.4337781938427622
+    ],
+    "top1_macro": 0.41639101224571584,
+    "protonated": 0.440124230565407,
+    "sodiated": 0.24998010187838268
+   },
+   "leaderboard_tie_convention": {
+    "top1": 0.40493278651173387,
+    "top5": 0.5922761449077238,
+    "top20": 0.7363864205969469,
+    "top1_count": 7109
+   }
+  }
+ },
+ "cascade_minus_mist_cosine": {
+  "diff": 0.1430187726627355,
+  "ci": [
+   0.12340448873579832,
+   0.16247632571882628
+  ],
+  "diff_macro": 0.2131381695671409,
+  "ci_macro": [
+   0.19979115563506997,
+   0.2264507263709709
+  ]
+ },
+ "published_references": {
+  "MIST 4M-aug (Liu et al. 2026, Table 3)": 0.4031,
+  "PubChem default order, no spectrum (Liu et al. 2026, Table 3)": 0.4998
+ }
+}
