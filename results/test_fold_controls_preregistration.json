@@ -1,0 +1,13 @@
+{
+ "written": "2026-11-30 ~03:45 IST, before any control score on the test fold (approved by the project owner: 'yes', 20:03 UTC 29 Nov, to the proposal of a pre-registered spectrum-swap and prior-only ablation on the test fold as one logged look)",
+ "purpose": "Show on the leaderboard lists how much of the 54.53% depends on the measured spectrum.",
+ "model": "the same frozen 12-weight cascade as results/test_fold_preregistration.json; no refit",
+ "arms": {
+  "spectrum_blind": "uninformative spectrum: MIST posterior set to each list's bit frequencies (balanced and whitened keep only their list-only terms) and no peaks for the forward model; full cascade including the shortlist",
+  "swap_both": "each test spectrum replaced by the spectrum of another molecule with the same ion type and nearest precursor m/z (twoexpert.controls.swap_donors); stage-1 shortlist kept from the matched spectrum; both experts read the donor",
+  "swap_forward_only": "as swap_both, forward expert only",
+  "swap_mist_only": "as swap_both, MIST only"
+ },
+ "reported": "tie-credited Hit@1 of each arm with molecule-cluster CIs, paired against the matched score (54.53%), and the expected Hit@1 of random ranking",
+ "runs": "once"
+}
