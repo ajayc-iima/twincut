@@ -1,0 +1,25 @@
+{
+ "description": "Two-bond forward model retrained from scratch with this repository's code (scripts/train_forward.py, seed 1051, 7 CPU threads, 68 min) and compared with the released checkpoint on validation. Training is not bitwise reproducible across machines and thread counts (floating-point summation order), so equality is checked in accuracy, not weights.",
+ "final_training_loss": {
+  "released": -0.58125,
+  "retrained": -0.58091
+ },
+ "alone_within_shortlist_top1": {
+  "released": 0.36811,
+  "retrained": 0.36604
+ },
+ "cascade_out_of_fold_top1": {
+  "released": 0.5127,
+  "retrained": 0.51411,
+  "difference": 0.00142,
+  "ci": [
+   -0.00034,
+   0.00344
+  ],
+  "difference_molecule_averaged": -0.00065,
+  "ci_molecule_averaged": [
+   -0.00231,
+   0.00097
+  ]
+ }
+}
