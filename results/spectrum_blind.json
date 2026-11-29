@@ -1,0 +1,11 @@
+{
+ "note": "validation only; frozen weights; spectrum replaced by an uninformative one",
+ "spectrum_blind_top1": 0.055612743836533016,
+ "spectrum_blind_ci": [
+  0.040064009208339614,
+  0.07482776978240689
+ ],
+ "random_top1": 0.03628102129544104,
+ "stage1_shortlist_recall": 0.39307221164239026,
+ "cascade_top1": 0.5127
+}

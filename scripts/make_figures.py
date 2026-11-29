@@ -146,6 +146,44 @@ def fig_ablation(a):
     save(fig, "fig5_forward_ablation")
 
 
+def fig_selective(s):
+    names = [("massbank", "MassBank", INK2, "--"),
+             ("gnps", "GNPS", BLUE, "-"), ("gnps_fresh", "GNPS fresh set", ORANGE, "-")]
+    fig, ax = plt.subplots(figsize=(3.5, 2.4))
+    for key, label, color, ls in names:
+        r = s[key]["accuracy_at_coverage"]
+        xs = sorted(r, key=float)
+        ax.plot([100 * float(x) for x in xs], [100 * r[x] for x in xs], ls, color=color, lw=1.6, label=label)
+    ax.set_xlabel("Coverage: most confident share of spectra (%)")
+    ax.set_ylabel("Hit@1 among them (%)")
+    ax.set_xlim(0, 100), ax.set_ylim(30, 100)
+    ax.grid(color="#e6e5e0", lw=.5)
+    ax.set_axisbelow(True)
+    ax.legend(fontsize=6.5, loc="lower left")
+    save(fig, "fig6_selective")
+
+
+def fig_scaling(r):
+    fr = sorted(r, key=float)
+    x = [r[f]["training_molecules"] for f in fr]
+    fig, ax = plt.subplots(figsize=(3.5, 2.3))
+    for key, label, color in (("stage1_oof", "Stage 1 with MIST (6 weights)", BLUE),
+                              ("forward_alone", "Forward model alone", GREY)):
+        y = [100 * r[f][key] for f in fr]
+        ax.plot(x, y, "o-", color=color, lw=1.6, ms=5, mec="white", mew=1, label=label)
+        ax.text(x[-1] * 1.08, y[-1], f"{y[-1]:.1f}", va="center", fontsize=6.5, color=INK)
+    ax.set_xscale("log")
+    ax.set_xticks(x, [f"{v:,}" for v in x])
+    ax.minorticks_off()
+    ax.set_xlim(x[0] / 1.4, x[-1] * 1.6)
+    ax.set_xlabel("Training molecules (single-bond forward model)")
+    ax.set_ylabel("Validation Hit@1 (%)")
+    ax.grid(color="#e6e5e0", lw=.5)
+    ax.set_axisbelow(True)
+    ax.legend(fontsize=6.5, loc="center right")
+    save(fig, "fig7_scaling")
+
+
 if __name__ == "__main__":
     t = json.loads((paths.RESULTS / "tables.json").read_text())
     c = json.loads((paths.RESULTS / "controls.json").read_text())
@@ -155,4 +193,8 @@ if __name__ == "__main__":
     fig_contrasts(t)
     fig_controls(c)
     fig_ablation(a)
+    if (paths.RESULTS / "selective.json").exists():
+        fig_selective(json.loads((paths.RESULTS / "selective.json").read_text()))
+    if (paths.RESULTS / "scaling.json").exists():
+        fig_scaling(json.loads((paths.RESULTS / "scaling.json").read_text()))
     print("figures written to", paths.FIGURES)
