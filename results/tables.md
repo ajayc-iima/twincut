@@ -60,6 +60,26 @@
 | cascade - MIST cosine | +16.70 (+15.04 to +18.39) | +15.92 (+14.25 to +17.60) |
 | 8-weight variant - cascade | -1.55 (-2.32 to -0.76) | -2.02 (-2.90 to -1.18) |
 
+## GNPS, fresh set (external)
+
+5074 spectra, 1771 molecules.
+
+| System | Hit@1 | molecule-averaged | [M+H]+ | [M+Na]+ |
+|---|---:|---:|---:|---:|
+| MIST cosine (published scoring) | 34.18 | 38.09 | 40.79 | 17.67 |
+| MIST seven-transform head (14 weights) | 35.22 | 39.33 | 42.16 | 17.91 |
+| Stage 1 (6 weights) | 47.10 | 51.28 | 55.88 | 25.21 |
+| Two-expert cascade (12 weights) | 49.96 | 53.33 | 59.44 | 26.31 |
+| 20-channel stack (40 weights) | 46.55 | 51.31 | 55.55 | 24.10 |
+| 8-weight variant | 48.32 | 51.36 | 58.01 | 24.17 |
+
+| Contrast | per spectrum (95% CI) | molecule-averaged (95% CI) |
+|---|---:|---:|
+| cascade - stack | +3.41 (+2.26 to +4.59) | +2.01 (+0.84 to +3.16) |
+| cascade - MIST seven-transform head | +14.74 (+13.24 to +16.31) | +14.00 (+12.53 to +15.52) |
+| cascade - MIST cosine | +15.78 (+14.20 to +17.40) | +15.23 (+13.70 to +16.82) |
+| 8-weight variant - cascade | -1.64 (-2.52 to -0.79) | -1.96 (-2.82 to -1.10) |
+
 ## Both external sets pooled
 
 | Contrast | per spectrum (95% CI) | molecule-averaged (95% CI) |

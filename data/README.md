@@ -12,16 +12,17 @@ Everything under `data/` is downloaded or generated, and git ignores it. Set `TW
 
 ## External query sets
 
-`reference/massbank_queries.tsv` and `reference/gnps_queries.tsv` list every query used in the paper. Each row gives the identifier (MassBank accession or GNPS CCMSLIB id), ion type, instrument, collision energy, formula, InChIKey first block, number of candidates, and whether the molecule is in MIST's four-million-molecule augmentation set. The query files themselves (spectra plus candidate SMILES) have these sha256 digests:
+`reference/massbank_queries.tsv`, `reference/gnps_queries.tsv` and `reference/gnps_fresh_queries.tsv` list every query used in the paper. Each row gives the identifier (MassBank accession or GNPS CCMSLIB id), ion type, instrument, collision energy, formula, InChIKey first block, number of candidates, and whether the molecule is in MIST's four-million-molecule augmentation set. The query files themselves (spectra plus candidate SMILES) have these sha256 digests:
 
 - MassBank: `6b01d5021bb8ba2147761cc7e3f2ed3205aef49fcd3f700ba5e711979f2f2db2` (2,536 queries)
 - GNPS: `061618ba93818509386526bad72669444d9b53bda2bf7b1e0d65f7e15bd50d5b` (5,822 queries, of which 5,162 form the primary set)
+- GNPS fresh set: `45e123fcb989b75dc19b093da65b4a6c0271f321bc5ae863e8e6a8dc59299e32` (5,653 queries, of which 5,074 form the primary set; identifiers in `reference/gnps_fresh_queries.tsv`)
 
 They will be deposited once the record-level licences of the source libraries have been checked.
 
 ### Selection rules
 
-Both sets apply the same filters:
+All three sets apply the same filters:
 
 - Positive-mode ESI MS2 from Orbitrap or Q-TOF instruments, ion type [M+H]+ or [M+Na]+.
 - One neutral organic structure of at most 1,000 Da, with elements limited to C, H, N, O, P, S, F, Cl, Br and I.
@@ -40,6 +41,7 @@ GNPS selection:
 - No library supplies more than 30% of either half, and each molecule and adduct has at most 4 spectra.
 - Decoys are PubChem molecules with the same formula.
 - GNPS molecules in MIST's augmentation set were removed from the primary set before scoring. The match is on InChIKey block against `MassSpecGym_molecules_MCES2_disjoint_with_test_fold_4M.tsv`.
+- The fresh GNPS set uses the same export and rules with `default_rng(2614)`, and excludes every molecule of the MassBank set and of the first GNPS set. Its tests were pre-registered (`results/fresh_gnps_preregistration.json`) before any system was scored on it.
 
 ## Layout written by the pipeline
 

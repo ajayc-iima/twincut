@@ -40,7 +40,7 @@ def cascade_hits(name, d):
 def main():
     ref = dict(np.load(paths.REFERENCE / "comparison_outcomes.npz"))
     out, cache = {}, {}
-    for name in ("val", "massbank", "gnps"):
+    for name in ("val", "massbank", "gnps", "gnps_fresh"):
         d = bundle(name)
         p = d.get("primary", np.ones(len(d["labels"]), bool))
         h = {"cascade": cascade_hits(name, d),
@@ -64,7 +64,7 @@ def main():
     # validation reweighted to each external set's joint (mass band x length band) composition
     hv, mv, lv, kv = cache["val"]
     cell_v = mv * 10 + lv
-    for name in ("massbank", "gnps"):
+    for name in ("massbank", "gnps", "gnps_fresh"):
         _, me, le, _ = cache[name]
         cell_e = me * 10 + le
         w = np.zeros(len(cell_v))

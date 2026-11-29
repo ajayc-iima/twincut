@@ -1,0 +1,332 @@
+{
+ "val": {
+  "median_precursor": 505.21051025390625,
+  "median_list_length": 191.0,
+  "by_mass": {
+   "200-300": {
+    "spectra": 264,
+    "molecules": 59,
+    "cascade": 0.48863636363636365,
+    "stack40": 0.5568181818181818,
+    "mist_cosine": 0.4053030303030303,
+    "cascade_minus_stack": -0.06818181818181818
+   },
+   "300-400": {
+    "spectra": 4352,
+    "molecules": 1015,
+    "cascade": 0.6376378676470589,
+    "stack40": 0.6408547794117647,
+    "mist_cosine": 0.4781709558823529,
+    "cascade_minus_stack": -0.003216911764705882
+   },
+   "400-500": {
+    "spectra": 4861,
+    "molecules": 1118,
+    "cascade": 0.6033737914009463,
+    "stack40": 0.567235822541261,
+    "mist_cosine": 0.40557498457107594,
+    "cascade_minus_stack": 0.0361379688596853
+   },
+   "500-1e+09": {
+    "spectra": 9942,
+    "molecules": 1034,
+    "cascade": 0.4145278029236237,
+    "stack40": 0.41423042864731513,
+    "mist_cosine": 0.33371326582894284,
+    "cascade_minus_stack": 0.00029737427630854727
+   }
+  },
+  "by_length": {
+   "0-32": {
+    "spectra": 3693,
+    "molecules": 449,
+    "cascade": 0.6703899268887084,
+    "stack40": 0.6846060113728676,
+    "mist_cosine": 0.6145303856717342,
+    "cascade_minus_stack": -0.01421608448415922
+   },
+   "32-128": {
+    "spectra": 3572,
+    "molecules": 500,
+    "cascade": 0.4384098544232923,
+    "stack40": 0.4614921612550337,
+    "mist_cosine": 0.3594158268010452,
+    "cascade_minus_stack": -0.023082306831741388
+   },
+   "128-255": {
+    "spectra": 3793,
+    "molecules": 375,
+    "cascade": 0.2926443448457685,
+    "stack40": 0.2711903506459267,
+    "mist_cosine": 0.19571139818964758,
+    "cascade_minus_stack": 0.021453994199841814
+   },
+   "255-256": {
+    "spectra": 8371,
+    "molecules": 1860,
+    "cascade": 0.5745413232190498,
+    "stack40": 0.550625642692832,
+    "mist_cosine": 0.3801994872678257,
+    "cascade_minus_stack": 0.0239156805262179
+   }
+  }
+ },
+ "massbank": {
+  "median_precursor": 271.1805114746094,
+  "median_list_length": 256.0,
+  "by_mass": {
+   "0-200": {
+    "spectra": 503,
+    "molecules": 97,
+    "cascade": 0.4393638170974155,
+    "stack40": 0.4393638170974155,
+    "mist_cosine": 0.4234592445328032,
+    "cascade_minus_stack": 0.0
+   },
+   "200-300": {
+    "spectra": 935,
+    "molecules": 139,
+    "cascade": 0.37967914438502676,
+    "stack40": 0.42566844919786095,
+    "mist_cosine": 0.31978609625668447,
+    "cascade_minus_stack": -0.045989304812834225
+   },
+   "300-400": {
+    "spectra": 633,
+    "molecules": 167,
+    "cascade": 0.4676145339652449,
+    "stack40": 0.42812006319115326,
+    "mist_cosine": 0.3467614533965245,
+    "cascade_minus_stack": 0.03949447077409163
+   },
+   "400-500": {
+    "spectra": 293,
+    "molecules": 51,
+    "cascade": 0.33447098976109213,
+    "stack40": 0.2593856655290102,
+    "mist_cosine": 0.12627986348122866,
+    "cascade_minus_stack": 0.07508532423208192
+   },
+   "500-1e+09": {
+    "spectra": 172,
+    "molecules": 40,
+    "cascade": 0.38971656976744184,
+    "stack40": 0.2734319943674775,
+    "mist_cosine": 0.112545400336098,
+    "cascade_minus_stack": 0.11628457539996435
+   }
+  },
+  "by_length": {
+   "0-32": {
+    "spectra": 61,
+    "molecules": 12,
+    "cascade": 0.21311475409836064,
+    "stack40": 0.26229508196721313,
+    "mist_cosine": 0.26229508196721313,
+    "cascade_minus_stack": -0.04918032786885246
+   },
+   "32-128": {
+    "spectra": 110,
+    "molecules": 31,
+    "cascade": 0.43636363636363634,
+    "stack40": 0.21818181818181817,
+    "mist_cosine": 0.055594405594405594,
+    "cascade_minus_stack": 0.21818181818181817
+   },
+   "128-255": {
+    "spectra": 644,
+    "molecules": 122,
+    "cascade": 0.42861995341614906,
+    "stack40": 0.3789290419739226,
+    "mist_cosine": 0.25969320534537926,
+    "cascade_minus_stack": 0.0496909114422265
+   },
+   "255-256": {
+    "spectra": 1721,
+    "molecules": 327,
+    "cascade": 0.40674026728646134,
+    "stack40": 0.4235909355026148,
+    "mist_cosine": 0.34776292852992446,
+    "cascade_minus_stack": -0.0168506682161534
+   }
+  }
+ },
+ "gnps": {
+  "median_precursor": 313.1629943847656,
+  "median_list_length": 256.0,
+  "by_mass": {
+   "0-200": {
+    "spectra": 401,
+    "molecules": 149,
+    "cascade": 0.3940149625935162,
+    "stack40": 0.32917705735660846,
+    "mist_cosine": 0.28428927680798005,
+    "cascade_minus_stack": 0.06483790523690773
+   },
+   "200-300": {
+    "spectra": 1876,
+    "molecules": 644,
+    "cascade": 0.4861407249466951,
+    "stack40": 0.4429637526652452,
+    "mist_cosine": 0.3368869936034115,
+    "cascade_minus_stack": 0.04317697228144989
+   },
+   "300-400": {
+    "spectra": 1851,
+    "molecules": 648,
+    "cascade": 0.5964343598055105,
+    "stack40": 0.5424095083738519,
+    "mist_cosine": 0.3564289573203674,
+    "cascade_minus_stack": 0.05402485143165856
+   },
+   "400-500": {
+    "spectra": 528,
+    "molecules": 255,
+    "cascade": 0.45454545454545453,
+    "stack40": 0.49242424242424243,
+    "mist_cosine": 0.34949494949494947,
+    "cascade_minus_stack": -0.03787878787878788
+   },
+   "500-1e+09": {
+    "spectra": 506,
+    "molecules": 226,
+    "cascade": 0.4288537549407115,
+    "stack40": 0.43873517786561267,
+    "mist_cosine": 0.35301197658177064,
+    "cascade_minus_stack": -0.009881422924901186
+   }
+  },
+  "by_length": {
+   "0-32": {
+    "spectra": 255,
+    "molecules": 113,
+    "cascade": 0.5725490196078431,
+    "stack40": 0.5019607843137255,
+    "mist_cosine": 0.4176470588235294,
+    "cascade_minus_stack": 0.07058823529411765
+   },
+   "32-128": {
+    "spectra": 479,
+    "molecules": 225,
+    "cascade": 0.46555323590814196,
+    "stack40": 0.48643006263048016,
+    "mist_cosine": 0.3675420283485331,
+    "cascade_minus_stack": -0.020876826722338204
+   },
+   "128-255": {
+    "spectra": 294,
+    "molecules": 131,
+    "cascade": 0.40476190476190477,
+    "stack40": 0.42857142857142855,
+    "mist_cosine": 0.28425655976676384,
+    "cascade_minus_stack": -0.023809523809523808
+   },
+   "255-256": {
+    "spectra": 4134,
+    "molecules": 1308,
+    "cascade": 0.5183841315916787,
+    "stack40": 0.4746008708272859,
+    "mist_cosine": 0.3393283341396549,
+    "cascade_minus_stack": 0.04378326076439284
+   }
+  }
+ },
+ "gnps_fresh": {
+  "median_precursor": 313.2139892578125,
+  "median_list_length": 256.0,
+  "by_mass": {
+   "0-200": {
+    "spectra": 361,
+    "molecules": 138,
+    "cascade": 0.3462603878116344,
+    "stack40": 0.3490304709141274,
+    "mist_cosine": 0.296398891966759,
+    "cascade_minus_stack": -0.002770083102493075
+   },
+   "200-300": {
+    "spectra": 1884,
+    "molecules": 661,
+    "cascade": 0.49363057324840764,
+    "stack40": 0.45329087048832273,
+    "mist_cosine": 0.34094125973106865,
+    "cascade_minus_stack": 0.040339702760084924
+   },
+   "300-400": {
+    "spectra": 1853,
+    "molecules": 665,
+    "cascade": 0.5612520237452779,
+    "stack40": 0.5083648138154344,
+    "mist_cosine": 0.334430652995143,
+    "cascade_minus_stack": 0.0528872099298435
+   },
+   "400-500": {
+    "spectra": 546,
+    "molecules": 261,
+    "cascade": 0.43223443223443225,
+    "stack40": 0.43956043956043955,
+    "mist_cosine": 0.34987789987789986,
+    "cascade_minus_stack": -0.007326007326007326
+   },
+   "500-1e+09": {
+    "spectra": 430,
+    "molecules": 198,
+    "cascade": 0.4744186046511628,
+    "stack40": 0.46544850499824036,
+    "mist_cosine": 0.4046806005298793,
+    "cascade_minus_stack": 0.00897009965292243
+   }
+  },
+  "by_length": {
+   "0-32": {
+    "spectra": 278,
+    "molecules": 123,
+    "cascade": 0.6294964028776978,
+    "stack40": 0.6007194244604317,
+    "mist_cosine": 0.5089928057553957,
+    "cascade_minus_stack": 0.02877697841726619
+   },
+   "32-128": {
+    "spectra": 487,
+    "molecules": 214,
+    "cascade": 0.5215605749486653,
+    "stack40": 0.49691991786447637,
+    "mist_cosine": 0.4137577002053388,
+    "cascade_minus_stack": 0.024640657084188913
+   },
+   "128-255": {
+    "spectra": 306,
+    "molecules": 140,
+    "cascade": 0.40522875816993464,
+    "stack40": 0.41830065359477125,
+    "mist_cosine": 0.3300653594771242,
+    "cascade_minus_stack": -0.013071895424836602
+   },
+   "255-256": {
+    "spectra": 4003,
+    "molecules": 1294,
+    "cascade": 0.4951286535098676,
+    "stack40": 0.4559437564699584,
+    "mist_cosine": 0.32227812263165495,
+    "cascade_minus_stack": 0.03918489703990923
+   }
+  }
+ },
+ "val_reweighted_to_massbank": {
+  "external_share_covered": 0.8560725552050473,
+  "cascade": 0.570683966877867,
+  "stack40": 0.567180296935094,
+  "mist_cosine": 0.4566529066361116
+ },
+ "val_reweighted_to_gnps": {
+  "external_share_covered": 0.9265788454087562,
+  "cascade": 0.5606187470509967,
+  "stack40": 0.5628448217091634,
+  "mist_cosine": 0.43314958884857524
+ },
+ "val_reweighted_to_gnps_fresh": {
+  "external_share_covered": 0.9337800551832873,
+  "cascade": 0.5634444773301527,
+  "stack40": 0.5674047124844256,
+  "mist_cosine": 0.4396383904012132
+ }
+}

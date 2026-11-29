@@ -11,10 +11,14 @@ It combines two experts with 12 fitted weights:
 | Hit@1 | MIST (cosine) | 40-weight ensemble | This model |
 |---|---:|---:|---:|
 | MassSpecGym validation, out of fold | 38.49% | 50.52% | **51.27%** |
+| MassSpecGym test lists (scored once, pre-registered) | 40.23% | | **54.53%** |
 | MassBank, external (2,536 spectra / 492 molecules) | 31.07% | 39.95% | **40.89%** |
 | GNPS, external (5,162 spectra / 1,777 molecules) | 34.27% | 47.44% | **50.97%** |
+| GNPS fresh set, pre-registered (5,074 / 1,771) | 34.18% | 46.55% | **49.96%** |
 
-All tables are in [results/tables.md](results/tables.md) and the controls in [results/controls.json](results/controls.json).
+On the fresh set, the cascade beat the ensemble by 2.01 points per molecule (95% CI 0.87 to 3.17) and on [M+Na]+ spectra by 2.58 (CI 0.72 to 4.55), as pre-registered ([results/fresh_gnps.json](results/fresh_gnps.json)).
+
+All tables are in [results/tables.md](results/tables.md). The controls are in [results/controls.json](results/controls.json), the size and list-length strata in [results/strata.json](results/strata.json), the test-fold score in [results/test_fold.json](results/test_fold.json), and the retrain check in [results/retrain_check.json](results/retrain_check.json). Pre-registrations are in `results/*_preregistration.json`.
 
 ## Layout
 
@@ -52,12 +56,13 @@ Large data lives in `data/`, which git ignores. Set `TWOEXPERT_DATA` to put it e
 
 ## Regenerate the paper's tables and figures
 
-If you have the score bundles (`data/scores/{val,massbank,gnps}.npz`, about 60 MB, written by the steps below), this takes a few minutes on a laptop:
+If you have the score bundles (`data/scores/{val,massbank,gnps,gnps_fresh}.npz`, about 80 MB, written by the steps below), this takes a few minutes on a laptop:
 
 ```
 python scripts/fit_fusion.py      # out-of-fold validation; refit compared with models/fusion.json
 python scripts/evaluate.py        # results/tables.json, results/tables.md
 python scripts/controls.py        # results/controls.json (needs data/mist/val_posterior.npy)
+python scripts/stratify.py        # results/strata.json
 python scripts/make_figures.py    # paper/figures/
 ```
 
@@ -91,7 +96,7 @@ python scripts/score_forward.py massbank --two-bond
 python scripts/evaluate.py
 ```
 
-`evaluate.py` scores every external query and reports on the primary set. For GNPS, the primary set excludes molecules in MIST's augmentation set. That needs the `primary` and `mist4m_overlap` masks, which come from the `in_mist_augmentation_set` column of `reference/*_queries.tsv`. The comparison systems in the tables (the 40-weight ensemble and the MIST seven-transform head) are not rebuilt here. Their per-spectrum outcomes are in `reference/comparison_outcomes.npz`.
+`evaluate.py` scores every external query and reports on the primary set. For the GNPS sets, the primary set excludes molecules in MIST's augmentation set. That needs the `primary` and `mist4m_overlap` masks, which come from the `in_mist_augmentation_set` column of `reference/*_queries.tsv`. The comparison systems in the tables (the 40-weight ensemble and the MIST seven-transform head) are not rebuilt here. Their per-spectrum outcomes are in `reference/comparison_outcomes.npz`.
 
 ## Reproducibility notes
 
