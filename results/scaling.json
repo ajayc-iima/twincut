@@ -1,0 +1,22 @@
+{
+ "0.125": {
+  "training_molecules": 2840,
+  "forward_alone": 0.2814482669879038,
+  "stage1_oof": 0.4763864457718853
+ },
+ "0.25": {
+  "training_molecules": 5680,
+  "forward_alone": 0.28644080391723625,
+  "stage1_oof": 0.4816105952391765
+ },
+ "0.5": {
+  "training_molecules": 11360,
+  "forward_alone": 0.29647734722878083,
+  "stage1_oof": 0.48465372664068973
+ },
+ "1": {
+  "training_molecules": 22721,
+  "forward_alone": 0.298177818768153,
+  "stage1_oof": 0.4878190979927922
+ }
+}
