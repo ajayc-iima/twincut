@@ -1,0 +1,54 @@
+# Data
+
+Everything under `data/` is downloaded or generated, and git ignores it. Set `TWOEXPERT_DATA` to keep it elsewhere.
+
+| What | Source | Where it goes |
+|---|---|---|
+| MassSpecGym v1.5 spectra and formula-matched candidate lists | Hugging Face `roman-bushuiev/MassSpecGym`, revision `018a9542378725cf5620423f930608730c36dd8c` (downloaded and checksummed by `scripts/prepare_massspecgym.py`) | `raw/`, then `massspecgym/` |
+| MIST checkpoint `mist_msg_aug.ckpt` (sha256 `9f251d772f68315ba6fe2dc75a3b2e1ec477d3f41ffbeaf5143749157b67b177`) | Zenodo [10.5281/zenodo.23303289](https://doi.org/10.5281/zenodo.23303289) | `raw/` |
+| MIST compact features for MassSpecGym (`msg_compact.tar.gz`, sha256 `a19e657a802cf5869d97b3486c7ce41021cba9c9a6279818e5d186307e3e7a35`) | same Zenodo record | unpack anywhere and pass the fold folder to `score_mist.py --compact` |
+| MassBank external queries | MassBank release 2026.11 (`MassBank_NISTformat.msp`) | a query file for `scripts/ingest_queries.py` |
+| GNPS external queries | GNPS public library export `ALL_GNPS_NO_PROPOGATED.json` (27 November 2026), with PubChem same-formula decoys | as above |
+
+## External query sets
+
+`reference/massbank_queries.tsv` and `reference/gnps_queries.tsv` list every query used in the paper. Each row gives the identifier (MassBank accession or GNPS CCMSLIB id), ion type, instrument, collision energy, formula, InChIKey first block, number of candidates, and whether the molecule is in MIST's four-million-molecule augmentation set. The query files themselves (spectra plus candidate SMILES) have these sha256 digests:
+
+- MassBank: `6b01d5021bb8ba2147761cc7e3f2ed3205aef49fcd3f700ba5e711979f2f2db2` (2,536 queries)
+- GNPS: `061618ba93818509386526bad72669444d9b53bda2bf7b1e0d65f7e15bd50d5b` (5,822 queries, of which 5,162 form the primary set)
+
+They will be deposited once the record-level licences of the source libraries have been checked.
+
+### Selection rules
+
+Both sets apply the same filters:
+
+- Positive-mode ESI MS2 from Orbitrap or Q-TOF instruments, ion type [M+H]+ or [M+Na]+.
+- One neutral organic structure of at most 1,000 Da, with elements limited to C, H, N, O, P, S, F, Cl, Br and I.
+- Recorded precursor m/z within max(0.01 Da, 20 ppm) of the structure plus adduct.
+- At least one peak below precursor − 1.5 Da.
+- First InChIKey block absent from every MassSpecGym fold.
+
+Each spectrum keeps up to 60 peaks below precursor − 1.5 Da plus the precursor peak, scaled to a maximum of 1. Candidate lists are permuted with `default_rng(2612)`.
+
+MassBank decoys are MassSpecGym pool molecules with the same formula, deduplicated by InChIKey block, with at most 255 drawn using `default_rng(2611)`.
+
+GNPS selection:
+
+- One spectrum is kept per (molecule, adduct, instrument, top-5 peaks).
+- 1,000 molecules with an [M+Na]+ spectrum and 1,000 [M+H]+-only molecules are drawn with `default_rng(2613)`.
+- No library supplies more than 30% of either half, and each molecule and adduct has at most 4 spectra.
+- Decoys are PubChem molecules with the same formula.
+- GNPS molecules in MIST's augmentation set were removed from the primary set before scoring. The match is on InChIKey block against `MassSpecGym_molecules_MCES2_disjoint_with_test_fold_4M.tsv`.
+
+## Layout written by the pipeline
+
+```
+massspecgym/                folds, metadata, peaks, candidate sets, molecule table, fingerprints
+<external>/                 queries.npz, molecules.jsonl, fingerprints_packed.npy
+libraries/<split>/bonds     single-bond fragment hypotheses
+libraries/<split>/pairs     two-bond fragment tokens
+training/bundle.npz         match tables of all training pairs
+mist/<split>_posterior.npy  MIST fingerprint posteriors
+scores/<split>.npz          per-candidate score arrays used by fusion and evaluation
+```

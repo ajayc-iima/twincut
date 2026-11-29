@@ -1,0 +1,50 @@
+{
+ "description": "Frozen 12-weight two-expert cascade, fitted on MassSpecGym validation only. Rows: [M+H]+, [M+Na]+. Columns: MIST balanced, MIST whiten (both standardised within the list), raw forward log-likelihood.",
+ "stage1": {
+  "channels": [
+   "mist_balanced",
+   "mist_whiten",
+   "forward_single_bond (mean of 3 seeds)"
+  ],
+  "weights": [
+   [
+    1.0997745990753174,
+    0.3562169075012207,
+    1.9344044923782349
+   ],
+   [
+    0.6599661707878113,
+    0.18819522857666016,
+    1.742444634437561
+   ]
+  ],
+  "floors": [
+   26.989429354378725,
+   0.0581890207251161
+  ],
+  "shortlist": 32
+ },
+ "stage2": {
+  "channels": [
+   "mist_balanced",
+   "mist_whiten",
+   "forward_two_bond (seed 1051)"
+  ],
+  "weights": [
+   [
+    0.6766640543937683,
+    0.4797041714191437,
+    2.375002861022949
+   ],
+   [
+    0.6176757216453552,
+    0.15291205048561096,
+    1.785064458847046
+   ]
+  ],
+  "floors": [
+   19.98980618859617,
+   0.0480221356753764
+  ]
+ }
+}

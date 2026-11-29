@@ -1,0 +1,179 @@
+{
+ "order": {
+  "val": {
+   "lists": 19429,
+   "lists_with_tied_top": 0.19944412990889906,
+   "permutations": [
+    {
+     "seed": 1,
+     "stage1_max_abs_change": 1.5732401834611665e-06,
+     "final_max_abs_change": 7.801401125107077e-07,
+     "hit1_change": 0.0,
+     "hit5_change": 0.0,
+     "mrr_change": 0.0,
+     "shortlist_cells_changed_by_tie_noise": 14504,
+     "targets_exposed": 5
+    },
+    {
+     "seed": 2,
+     "stage1_max_abs_change": 1.5732401834611665e-06,
+     "final_max_abs_change": 7.801401125107077e-07,
+     "hit1_change": 0.0,
+     "hit5_change": 0.0,
+     "mrr_change": 0.0,
+     "shortlist_cells_changed_by_tie_noise": 14554,
+     "targets_exposed": 4
+    },
+    {
+     "seed": 3,
+     "stage1_max_abs_change": 1.5732401834611665e-06,
+     "final_max_abs_change": 8.83592207401307e-07,
+     "hit1_change": 0.0,
+     "hit5_change": 0.0,
+     "mrr_change": 0.0,
+     "shortlist_cells_changed_by_tie_noise": 14402,
+     "targets_exposed": 5
+    }
+   ]
+  },
+  "massbank": {
+   "lists": 2536,
+   "lists_with_tied_top": 0.0011829652996845426,
+   "permutations": [
+    {
+     "seed": 1,
+     "stage1_max_abs_change": 1.1337555179125047e-06,
+     "final_max_abs_change": 7.801401125107077e-07,
+     "hit1_change": 0.0,
+     "hit5_change": 0.0,
+     "mrr_change": 0.0,
+     "shortlist_cells_changed_by_tie_noise": 22,
+     "targets_exposed": 0
+    },
+    {
+     "seed": 2,
+     "stage1_max_abs_change": 1.1337555179125047e-06,
+     "final_max_abs_change": 5.513993386330185e-07,
+     "hit1_change": 0.0,
+     "hit5_change": 0.0,
+     "mrr_change": 0.0,
+     "shortlist_cells_changed_by_tie_noise": 26,
+     "targets_exposed": 1
+    },
+    {
+     "seed": 3,
+     "stage1_max_abs_change": 1.2186842468508985e-06,
+     "final_max_abs_change": 7.801401125107077e-07,
+     "hit1_change": 0.0,
+     "hit5_change": 0.0,
+     "mrr_change": 0.0,
+     "shortlist_cells_changed_by_tie_noise": 30,
+     "targets_exposed": 0
+    }
+   ]
+  },
+  "gnps": {
+   "lists": 5822,
+   "lists_with_tied_top": 0.0018893850910340088,
+   "permutations": [
+    {
+     "seed": 1,
+     "stage1_max_abs_change": 1.5732401834611665e-06,
+     "final_max_abs_change": 5.513993386330185e-07,
+     "hit1_change": 0.0,
+     "hit5_change": 0.0,
+     "mrr_change": 0.0,
+     "shortlist_cells_changed_by_tie_noise": 14,
+     "targets_exposed": 0
+    },
+    {
+     "seed": 2,
+     "stage1_max_abs_change": 1.5732401834611665e-06,
+     "final_max_abs_change": 6.453171295106586e-07,
+     "hit1_change": 0.0,
+     "hit5_change": 0.0,
+     "mrr_change": 0.0,
+     "shortlist_cells_changed_by_tie_noise": 12,
+     "targets_exposed": 0
+    },
+    {
+     "seed": 3,
+     "stage1_max_abs_change": 1.2186842468508985e-06,
+     "final_max_abs_change": 5.513993386330185e-07,
+     "hit1_change": 0.0,
+     "hit5_change": 0.0,
+     "mrr_change": 0.0,
+     "shortlist_cells_changed_by_tie_noise": 10,
+     "targets_exposed": 0
+    }
+   ]
+  }
+ },
+ "swap": {
+  "spectra": 19429,
+  "donors_same_molecule": 0,
+  "chance_within_shortlist": 0.05076524327475918,
+  "arms": {
+   "matched": {
+    "top1": 0.5127829747628115,
+    "minus_matched": {
+     "diff": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "diff_macro": 0.0,
+     "ci_macro": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "both experts read the donor spectrum": {
+    "top1": 0.07970669764637545,
+    "minus_matched": {
+     "diff": -0.43307627711643615,
+     "ci": [
+      -0.4628700600789373,
+      -0.40151937227013096
+     ],
+     "diff_macro": -0.5543667277133835,
+     "ci_macro": [
+      -0.5703989773326338,
+      -0.5385811906944491
+     ]
+    }
+   },
+   "forward expert only": {
+    "top1": 0.3400920690474965,
+    "minus_matched": {
+     "diff": -0.17269090571531512,
+     "ci": [
+      -0.1913086198913784,
+      -0.15462344900173822
+     ],
+     "diff_macro": -0.2701942819992359,
+     "ci_macro": [
+      -0.28341012765595547,
+      -0.25663776887340145
+     ]
+    }
+   },
+   "MIST only": {
+    "top1": 0.39129404927342293,
+    "minus_matched": {
+     "diff": -0.12148892548938871,
+     "ci": [
+      -0.14030873027527435,
+      -0.1037655058867095
+     ],
+     "diff_macro": -0.10239503525129005,
+     "ci_macro": [
+      -0.1140948165334922,
+      -0.09108386960829656
+     ]
+    }
+   }
+  }
+ }
+}

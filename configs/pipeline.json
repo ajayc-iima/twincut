@@ -1,0 +1,18 @@
+{
+ "description": "Fixed constants of the pipeline. They are also set as module constants in twoexpert/; this file is the single place to read them.",
+ "data": {"massspecgym_revision": "018a9542378725cf5620423f930608730c36dd8c", "peaks": "60 most intense in m/z 10-1000, scaled to max 1",
+          "mist_checkpoint": "mist_msg_aug.ckpt, Zenodo 10.5281/zenodo.23303289, sha256 9f251d772f68315ba6fe2dc75a3b2e1ec477d3f41ffbeaf5143749157b67b177"},
+ "forward_model": {"gnn_layers": 4, "hidden": 96, "basis_dim": 8, "conditions": 20, "kinds_single": 30, "kinds_two_bond": 30,
+                   "mass_window_sigma": "max(2.5 mDa, 12 ppm)", "match_window": "5 sigma", "peak_weight": "sqrt(intensity), normalised",
+                   "two_bond_init_offset_nats": -2.0},
+ "training": {"batch_panels": 64, "negatives": 5, "epochs": 12, "tau": 0.35, "lambda": 0.35, "lr": 0.001, "weight_decay": 0.0001,
+              "warmup_steps": 200, "grad_clip": 5.0, "seeds_single_bond": [1051, 1052, 1053], "seed_two_bond": 1051,
+              "rivals_per_candidate_set": 2, "rival_seed": 1051,
+              "rate_table": {"epochs": 4, "lr": 0.012, "optimizer": "AdamW"}},
+ "fusion": {"l2": 0.001, "lbfgs_iterations": 200, "init": 0.1, "max_weight_per_molecule": 5, "clip": 6.0,
+            "floor": "half the median list RMS (fitted on validation)", "shortlist": 32, "shortlist_noise_seed": 1502,
+            "fold_seed": 337, "folds": 3},
+ "evaluation": {"bootstrap_resamples": 2500, "bootstrap_seed": 1051, "ties": "fractional credit"},
+ "external_sets": {"massbank": {"exclude_mist_augmentation_molecules": false},
+                   "gnps": {"exclude_mist_augmentation_molecules": true}}
+}

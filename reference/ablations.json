@@ -1,0 +1,122 @@
+{
+ "note": "Validation-only (MassSpecGym) ablations of the forward expert and the fusion, copied from the experiment records with their 95% molecule-cluster bootstrap intervals. Hit@1 as fractions.",
+ "attention_model": {
+  "description": "Peak-fragment cross-attention model (two-layer peak transformer, learned mass-error kernel, two-bond tokens). Rows *_top1 / *_minus_single: each model alone re-ranking the top 32 of the 20-channel stack's first stage, seed 1051 (2.3 h CPU training). in_cascade_*: the attention model in place of the two-bond model inside the two-expert cascade (out of fold).",
+  "single_bond_forward": 0.3003839176718788,
+  "attention_full": 0.3731518501541474,
+  "attention_full_minus_single": [
+   0.07276793248226862,
+   [
+    0.060565847042027526,
+    0.08553921805780125
+   ]
+  ],
+  "attention_without_two_bond": 0.3043109296985743,
+  "attention_without_two_bond_minus_single": [
+   0.003927012026695488,
+   [
+    -0.004297600037870413,
+    0.011811145811023277
+   ]
+  ],
+  "attention_fixed_kernel": 0.3706665776861816,
+  "two_bond_no_attention": 0.36887218025124685,
+  "two_bond_no_attention_minus_single": [
+   0.06848826257936799,
+   [
+    0.0567884333590004,
+    0.08044527537244461
+   ]
+  ],
+  "in_cascade_minus_two_expert": [
+   0.00457906565786539,
+   [
+    -0.006343765639883664,
+    0.015373331941232847
+   ]
+  ],
+  "in_cascade_top1": 0.5172526678333076,
+  "two_expert_top1": 0.5126736021754422
+ },
+ "hydrogen_shift_retrain": {
+  "description": "Two-bond model retrained with +-1H on two-bond products (3 seeds); cascade with seed 1051 minus the two-expert cascade",
+  "diff": 0.0015569509496114057,
+  "ci": [
+   -0.0021841756073097385,
+   0.005486729900803093
+  ]
+ },
+ "mist_likelihood_ratio": {
+  "description": "Calibrated per-bit MIST log-likelihood ratio against training bit frequencies, in the 8-weight variant",
+  "alone_top32": 0.4071630763839841,
+  "replacing_whiten": [
+   -0.019215691320534595,
+   [
+    -0.0338565060565639,
+    -0.004570614987843497
+   ]
+  ],
+  "added_as_third_channel": [
+   0.013201914663647125,
+   [
+    0.005427641196651191,
+    0.021652946317924023
+   ]
+  ]
+ },
+ "peak_weighting": {
+  "description": "Peak weights intensity^p in the two-bond stage (refit out of fold); p = 0.5 is the model",
+  "entropy_dynamic": [
+   -0.003203973441762314,
+   [
+    -0.00639211168648883,
+    -0.00027205953793814315
+   ]
+  ],
+  "p_0": [
+   -0.0060862628030264035,
+   [
+    -0.011221932844002361,
+    -0.0006568858715903323
+   ]
+  ],
+  "p_0_25": [
+   0.0017756961243501981,
+   [
+    -0.000826445777454532,
+    0.004435927585114331
+   ]
+  ],
+  "p_1": [
+   -0.010885789284059911,
+   [
+    -0.01576349980735324,
+    -0.006097920862605502
+   ]
+  ]
+ },
+ "sodium_two_carriers": {
+  "description": "Single-bond forward model retrained with one carrier only (pi = 0: Na+ retained) vs the two-carrier mixture, [M+Na]+ Hit@1 inside a 20-channel validation fusion; external replication on GNPS [M+Na]+ (1,461 spectra)",
+  "validation_sodium": [
+   0.012270424319189361,
+   [
+    0.004821242130063748,
+    0.019634821373325423
+   ]
+  ],
+  "gnps_sodium": [
+   0.013689253935660506,
+   [
+    0.0026532702853265533,
+    0.025845406100392113
+   ]
+  ]
+ },
+ "fragment_coverage": {
+  "description": "Share of sqrt-intensity-weighted fragment signal explained by candidate hypotheses (validation)",
+  "single_bond_target": 0.2959099099111138,
+  "single_bond_decoy": 0.08560320166096923,
+  "with_two_bond_target": 0.46912959618372985,
+  "with_two_bond_decoy": 0.22148174778827212
+ }
+}

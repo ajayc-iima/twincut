@@ -1,0 +1,14 @@
+{
+ "description": "Ablation: 8-weight variant (stage 1 as in fusion.json; stage 2 = two-bond forward score + MIST whiten, one weight pair shared by both ion types). Fitted on validation; failed its external test.",
+ "stage2": {
+  "channels": [
+   "forward_two_bond (seed 1051)",
+   "mist_whiten"
+  ],
+  "weights": [
+   2.5639395713806152,
+   0.7670382261276245
+  ],
+  "floor": 0.0480221356753764
+ }
+}
