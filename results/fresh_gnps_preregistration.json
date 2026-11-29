@@ -1,0 +1,25 @@
+{
+ "written": "2026-11-30 ~00:30 IST, before any system was scored on this set (decoy lists still downloading)",
+ "purpose": "Confirm, on data never used before, the comparisons that were defined after the first external look: molecule-averaged accuracy of the 12-weight cascade against the 40-weight ensemble, with enough [M+Na]+ molecules to test sodium.",
+ "data": {
+  "source": "GNPS public library export ALL_GNPS_NO_PROPOGATED.json (27 Nov 2026), same prefilter output (sha256 4ae483be8be459eed20bf93c5fae445b1ed8332e1019752a8d64379a6d5861ab) and the same selection rules as the earlier GNPS set",
+  "exclusions": "every molecule of the MassBank set and all 1,989 molecules of the earlier GNPS set (InChIKey first block), MassSpecGym molecules",
+  "selection": "1,000 molecules with an [M+Na]+ spectrum and 1,000 [M+H]+-only molecules, numpy default_rng(2614), no library above 30% of either half, at most 4 spectra per molecule and adduct; 5,671 spectra selected",
+  "decoys": "PubChem same-formula molecules (pubchem_lists rules: up to 255 decoys, seeded order, deduplicated by InChIKey block); lists permuted with default_rng(2612); queries without decoys dropped",
+  "primary_set": "molecules whose InChIKey block is not in MassSpecGym_molecules_MCES2_disjoint_with_test_fold_4M.tsv (MIST augmentation set); flagged before scoring"
+ },
+ "systems": {
+  "cascade": "frozen 12-weight two-expert cascade (models/fusion.json sha256 3f62f12f...)",
+  "ensemble": "frozen 20-channel, 40-weight ensemble, refitted on all validation with 4 torch threads exactly as for the first external look",
+  "mist_cosine": "MIST cosine",
+  "mist_head": "MIST seven-transform head (14 weights), validation refit"
+ },
+ "hypotheses": {
+  "H1 (primary)": "cascade - ensemble, molecule-averaged Hit@1 on the primary set > 0",
+  "H2": "cascade - MIST cosine, molecule-averaged Hit@1 > 0",
+  "H3": "cascade - ensemble, molecule-averaged Hit@1 on [M+Na]+ spectra of the primary set > 0"
+ },
+ "test": "one-sided, Holm-corrected over H1-H3 at alpha 0.05, using a normal approximation from 10,000 molecule-cluster bootstrap resamples (seed 1051); 95% intervals reported",
+ "also_reported": "per-spectrum differences, by ion type, Hit@5, all-spectra set including MIST-overlap molecules; nothing is selected or refitted after scoring",
+ "runs": "once; no system is changed after this file"
+}
