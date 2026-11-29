@@ -49,6 +49,7 @@ def main():
     (paths.data() / "mist").mkdir(exist_ok=True)
     np.save(paths.data() / f"mist/{a.split}_posterior.npy", prob)
     update_scores(a.split, labels=split.labels, keys=split.keys, sodium=split.sodium, identifiers=split.identifiers,
+                  precursor=np.asarray(split.peaks[:, 0, 0]),
                   **mist.score_split(split, prob))
 
 

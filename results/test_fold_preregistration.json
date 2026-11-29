@@ -1,0 +1,21 @@
+{
+ "written": "2026-11-30 ~00:05 IST, before any score of this model on the MassSpecGym test fold",
+ "purpose": "One leaderboard-comparable number for the frozen 12-weight cascade.",
+ "data": "MassSpecGym v1.5 test fold, 17,556 spectra, with the formula-based candidate lists of the published retrieval leaderboard (Liu et al. 2026, Table 3, 'w/ Bonus (i.e., Chemical Formula Known)').",
+ "model": "frozen: models/fusion.json sha256 3f62f12fee34383a607517872a70ca8d491a652baf27ef8d39d2660f16927fe8; forward_single_bond_seed1051/1052/1053.pt sha256 f77c1dcc.., 603e425c.., 50ea2ab1..; forward_two_bond_seed1051.pt sha256 607f21f0... No refit, no selection, no change after this file.",
+ "procedure": "MIST similarities and single-bond scores of the test lists; frozen stage 1; top-32 shortlist; two-bond scores of the shortlisted cells (computed without labels); frozen stage 2. Labels are read only in the final metric step. Run once.",
+ "metrics": [
+  "Hit@1, Hit@5, Hit@20 with fractional tie credit (as everywhere in the paper)",
+  "Hit@1/5/20 with the leaderboard's own tie convention (descending stable order of a NumPy 1.24 argsort, as in the published evaluation code)",
+  "molecule-averaged Hit@1",
+  "by ion type",
+  "95% molecule-cluster bootstrap intervals"
+ ],
+ "comparisons": {
+  "MIST cosine on the same lists": "paired difference with CI",
+  "published MIST 4M-aug": "40.31% (Liu et al. Table 3)",
+  "spectrum-blind PubChem default order": "49.98% (Liu et al. Table 3) - a shortcut reference, not a method"
+ },
+ "disclosure": "This model and its fusion weights have never been scored on the test fold. Earlier, different systems in this project were scored on these lists many times (about 47), and the single-bond forward model was scored on them once inside one of those systems (26 Nov 2026). The number is therefore leaderboard-comparable but the fold is not pristine for the project as a whole; the paper reports it as a secondary result and keeps the external sets as the confirmatory evidence.",
+ "no_decision_depends_on_it": true
+}
