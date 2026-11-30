@@ -254,7 +254,7 @@ GNPS, fresh & 59.44 (55.55) & 26.31 (24.10) \\
 \end{table}
 
 \subsection{MassSpecGym test lists}
-Scored once on the 17,556 test spectra, the cascade reaches 54.53\% Hit@1 (95\% CI 50.74 to 58.05), 73.93\% Hit@5 and 84.15\% Hit@20. Under the leaderboard's tie convention it gets 9,575 correct (54.54\%; Table~\ref{tab:leader}). Without the 175 spectra whose molecules are in MIST's augmentation set, it scores 54.52\% (17,381 spectra, 2,990 molecules; the 175 score 56.0\%). MIST with cosine scoring reaches 40.23\% on the same lists, or 7,109 correct (40.49\%) under the leaderboard convention. The published figure for the same checkpoint is 40.31\% (about 7,076 correct); we did not trace the difference of about 33 spectra.
+Scored once on the 17,556 test spectra, the cascade reaches 54.53\% Hit@1 (95\% CI 50.74 to 58.05), 73.93\% Hit@5 and 84.15\% Hit@20. Under the leaderboard's tie convention it gets 9,575 correct (54.54\%; Table~\ref{tab:leader}). Without the 175 spectra whose molecules are in MIST's augmentation set, it scores 54.52\% (17,381 spectra, 2,990 molecules; the 175 spectra of these five molecules score 56.0\%, too few for a meaningful comparison). MIST with cosine scoring reaches 40.23\% on the same lists, or 7,109 correct (40.49\%) under the leaderboard convention. The published figure for the same checkpoint is 40.31\% (about 7,076 correct); we did not trace the difference of about 33 spectra.
 
 The model never sees candidate order or list provenance, so the PubChem-order shortcut is not available to it. In the pre-registered controls:
 \begin{itemize}
