@@ -4,3 +4,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 models/scaling/
+paper/latex/main.pdf
+paper/latex/*.aux
+paper/latex/*.log
+paper/latex/*.bbl
+paper/latex/*.blg

@@ -16,9 +16,12 @@
 \affiliation{[Affiliations]}
 \email{[corresponding author e-mail]}
 
-\abstract{Two kinds of model rank candidate structures for a tandem mass spectrum. Inverse models predict a molecular fingerprint from the spectrum; forward models score how well each candidate's fragments explain the peaks. We combine the two in a deliberately small model. The inverse expert is the released MIST model, and we use two similarity functions of its fingerprint posterior. The forward expert is a graph neural network with 0.2 million parameters. It assigns a rate to every single-bond and two-bond cleavage of a candidate, mixes two charge carriers for sodium adducts, and returns the log-likelihood of the observed fragment masses. A two-stage listwise fusion with 12 fitted weights ranks the candidates. Scored once on the official MassSpecGym formula-known test lists, the model reaches 54.53\% Hit@1, against 40.31\% for the best published model and 49.98\% for a ranking that ignores the spectrum; with an uninformative spectrum it falls to \BLINDTEST. On a fresh external GNPS set whose tests were pre-registered before scoring (1,771 molecules), it beats a 40-weight ensemble by 2.01 points per molecule (95\% CI 0.87 to 3.17), including on [M+Na]$^+$ spectra. Most of the forward model's contribution comes from allowing two-bond cleavages; a peak-to-fragment attention model adds nothing significant beyond them.}
 
 \begin{document}
+
+\begin{abstract}
+Two kinds of model rank candidate structures for a tandem mass spectrum. Inverse models predict a molecular fingerprint from the spectrum; forward models score how well each candidate's fragments explain the peaks. We combine the two in a deliberately small model. The inverse expert is the released MIST model, and we use two similarity functions of its fingerprint posterior. The forward expert is a graph neural network with 0.2 million parameters. It assigns a rate to every single-bond and two-bond cleavage of a candidate, mixes two charge carriers for sodium adducts, and returns the log-likelihood of the observed fragment masses. A two-stage listwise fusion with 12 fitted weights ranks the candidates. Scored once on the official MassSpecGym formula-known test lists, the model reaches 54.53\% Hit@1, against 40.31\% for the best published model and 49.98\% for a ranking that ignores the spectrum; with an uninformative spectrum it falls to \BLINDTEST. On a fresh external GNPS set whose tests were pre-registered before scoring (1,771 molecules), it beats a 40-weight ensemble by 2.01 points per molecule (95\% CI 0.87 to 3.17), including on [M+Na]$^+$ spectra. Most of the forward model's contribution comes from allowing two-bond cleavages; a peak-to-fragment attention model adds nothing significant beyond them.
+\end{abstract}
 
 \section{Introduction}
 
@@ -60,9 +63,9 @@ Every acyclic single bond of a candidate is cut, and either side may carry the c
 \end{equation}
 where $b_a$ is an 8-dimensional projection of the atoms at the cut and the kind $k_a$, $c$ is one of 20 acquisition conditions, and $T$ is a kind-level rate table fitted beforehand. Rates are normalised over the hypotheses lighter than the precursor window, so each peak $j$ with weight $w_j\propto\sqrt{I_j}$ has density
 \begin{equation}
-f_j = \beta_c + (1-\beta_c)\sum_a \operatorname{softmax}(\log r)_a\,\frac{\mathcal{N}(m_j;\,\mathrm{mass}_a,\sigma_j)}{U},
+f_j = \beta_c + (1-\beta_c)\sum_a \pi_a\,\frac{\mathcal{N}(m_j;\,\mu_a,\sigma_j)}{U},
 \end{equation}
-with $\sigma_j=\max(2.5~\mathrm{mDa},12~\mathrm{ppm})$ and $U$ a uniform density over the window. The candidate score $\sum_j w_j\log f_j$ is a log-likelihood ratio against that background. For [M+Na]$^+$ precursors each peak mixes a Na$^+$-retaining fragment and a protonated fragment formed after loss of a sodium-containing neutral; adduct-aware models such as ICEBERG also consider charge retention and migration,\cite{wang2025iceberg} so we do not claim this as new. The models have 184,680 (single-bond) and 208,872 (two-bond) parameters and are trained listwise against each molecule's measured isomers and two formula-matched rivals (cross-entropy at temperature 0.35 minus 0.35 times the target log-likelihood; AdamW, 12 epochs).
+where $\pi=\operatorname{softmax}(\log r)$, $\mu_a$ is the mass of hypothesis $a$, $\sigma_j=\max(2.5~\mathrm{mDa},12~\mathrm{ppm})$ and $U$ a uniform density over the window. The candidate score $\sum_j w_j\log f_j$ is a log-likelihood ratio against that background. For [M+Na]$^+$ precursors each peak mixes a Na$^+$-retaining fragment and a protonated fragment formed after loss of a sodium-containing neutral; adduct-aware models such as ICEBERG also consider charge retention and migration,\cite{wang2025iceberg} so we do not claim this as new. The models have 184,680 (single-bond) and 208,872 (two-bond) parameters and are trained listwise against each molecule's measured isomers and two formula-matched rivals (cross-entropy at temperature 0.35 minus 0.35 times the target log-likelihood; AdamW, 12 epochs).
 
 \subsection{Fusion and cascade}
 Stage~1 scores every candidate with MIST balanced and whitened (standardised within the list) and the raw single-bond log-likelihood, by a listwise linear softmax with one weight vector per ion type (6 weights). Stage~2 re-scores each list's 32 best candidates with the same MIST channels and the raw two-bond log-likelihood (6 weights). Weights are fitted by L-BFGS with an L2 penalty of $10^{-3}$, each molecule counting at most five spectra. The 40-weight comparison ensemble uses the same recipe over 20 channels (seven MIST transforms, the single-bond forward model and twelve hand-engineered spectral channels).
@@ -115,7 +118,8 @@ PubChem default order (no spectrum)$^b$ & 49.98 \\
 \bottomrule
 \end{tabular}
 
-$^a$ Evaluated with imputed collision energies.\cite{liu2026} $^b$ A shortcut that ignores the spectrum.
+\footnotesize $^a$ Evaluated with imputed collision energies.\cite{liu2026}\\
+$^b$ A shortcut that ignores the spectrum.
 \end{table}
 
 \subsection{External sets}

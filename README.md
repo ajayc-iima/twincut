@@ -98,6 +98,10 @@ python scripts/evaluate.py
 
 `evaluate.py` scores every external query and reports on the primary set. For the GNPS sets, the primary set excludes molecules in MIST's augmentation set. That needs the `primary` and `mist4m_overlap` masks, which come from the `in_mist_augmentation_set` column of `reference/*_queries.tsv`. The comparison systems in the tables (the 40-weight ensemble and the MIST seven-transform head) are not rebuilt here. Their per-spectrum outcomes are in `reference/comparison_outcomes.npz`.
 
+## Paper
+
+`paper/manuscript.md` (text), `paper/latex/` (ACS achemso source; compile with `tectonic -X compile main.tex` or pdflatex + bibtex) and `paper/manuscript.pdf`.
+
 ## Reproducibility notes
 
 - Validation fusion fits are out of fold: three molecule-grouped folds, `numpy.random.default_rng(337)`.
