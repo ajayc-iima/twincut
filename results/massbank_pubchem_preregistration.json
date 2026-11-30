@@ -1,0 +1,17 @@
+{
+ "written": "2026-11-30 ~11:45 IST, before the cascade was scored on this set (owner: 'do what you feel is correct and required', 06:06 UTC, on the review point that decoy source is confounded)",
+ "purpose": "Remove decoy source as a confound between MassBank and GNPS: the same 2,536 MassBank spectra with candidate lists rebuilt from PubChem by the same rules as the GNPS sets.",
+ "data": {
+  "queries": "the MassBank spectra and targets of the main MassBank set; decoys from PubChem same-formula molecules (pubchem_lists rules: up to 255, seeded order, deduplicated by InChIKey block, target excluded), lists permuted with default_rng(2612)",
+  "query_file_sha256": "e200f479a9ab0e4d4e47cd3c80f678ee28e48f6253a1bc993ae5f3f0abc90ff4",
+  "note": "this candidate set was built in earlier work and used to score other systems; the cascade has never been scored on it"
+ },
+ "systems": [
+  "frozen 12-weight cascade",
+  "frozen 40-weight ensemble (validation refit, 4 threads)",
+  "MIST cosine"
+ ],
+ "reported": "Hit@1 per spectrum and per molecule with 95% molecule-cluster CIs; cascade minus ensemble and minus MIST cosine (paired); all 2,536 spectra and the 385 molecules outside MIST's augmentation set",
+ "status": "secondary, descriptive (no hypothesis test); reported whatever the result",
+ "runs": "once"
+}
