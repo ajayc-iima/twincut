@@ -54,7 +54,7 @@
     "sodiated": 0.30672542396734925,
     "top5": 0.6913639619469178
    },
-   "20-channel stack (40 weights)": {
+   "40-weight ensemble": {
     "spectra": 19429,
     "molecules": 3184,
     "top1": 0.505152722990616,
@@ -68,7 +68,7 @@
    }
   },
   "contrasts": {
-   "cascade - stack": {
+   "cascade - ensemble": {
     "diff": 0.007546613911266139,
     "ci": [
      -0.005409591810016929,
@@ -215,7 +215,7 @@
      "sodiated": 0.45454545454545453,
      "top5": 0.6215127168769716
     },
-    "20-channel stack (40 weights)": {
+    "40-weight ensemble": {
      "spectra": 2536,
      "molecules": 492,
      "top1": 0.39945989867161125,
@@ -241,7 +241,7 @@
     }
    },
    "contrasts": {
-    "cascade - stack": {
+    "cascade - ensemble": {
      "diff": 0.009464095807884017,
      "ci": [
       -0.015914003556001564,
@@ -334,7 +334,7 @@
        0.47289555895948415
       ]
      },
-     "20-channel stack (40 weights)": {
+     "40-weight ensemble": {
       "spectra": 2157,
       "molecules": 385,
       "top1": 0.403352018095135,
@@ -427,7 +427,7 @@
      "sodiated": 0.2594113620807666,
      "top5": 0.7136768694304533
     },
-    "20-channel stack (40 weights)": {
+    "40-weight ensemble": {
      "spectra": 5162,
      "molecules": 1777,
      "top1": 0.47442851607903913,
@@ -453,7 +453,7 @@
     }
    },
    "contrasts": {
-    "cascade - stack": {
+    "cascade - ensemble": {
      "diff": 0.035257652072839984,
      "ci": [
       0.023570416415254012,
@@ -561,7 +561,7 @@
      "sodiated": 0.2630853994490358,
      "top5": 0.7008277493102089
     },
-    "20-channel stack (40 weights)": {
+    "40-weight ensemble": {
      "spectra": 5074,
      "molecules": 1771,
      "top1": 0.46553860014766324,
@@ -587,7 +587,7 @@
     }
    },
    "contrasts": {
-    "cascade - stack": {
+    "cascade - ensemble": {
      "diff": 0.03406723351414203,
      "ci": [
       0.022624511821627093,
@@ -639,7 +639,7 @@
   }
  },
  "pooled": {
-  "Two-expert cascade (12 weights) - 20-channel stack (40 weights)": {
+  "Two-expert cascade (12 weights) - 40-weight ensemble": {
    "spectra": 7698,
    "molecules": 2269,
    "a_top1": 0.47649145882047284,

@@ -1,6 +1,6 @@
 # Two-expert MS/MS structure retrieval
 
-This repository holds the code, trained models and scripts for the paper in [paper/manuscript.md](paper/manuscript.md). The model ranks the candidate structures of a tandem mass spectrum when the molecular formula is known (the MassSpecGym formula-known retrieval task).
+This repository holds the code, trained models and scripts for the paper in [paper/manuscript.pdf](paper/manuscript.pdf) (LaTeX source in `paper/latex/`). The model ranks the candidate structures of a tandem mass spectrum when the molecular formula is known (the MassSpecGym formula-known retrieval task).
 
 It combines two experts with 12 fitted weights:
 
@@ -100,7 +100,7 @@ python scripts/evaluate.py
 
 ## Paper
 
-`paper/manuscript.md` (text), `paper/latex/` (ACS achemso source; compile with `tectonic -X compile main.tex` or pdflatex + bibtex) and `paper/manuscript.pdf`.
+`paper/latex/` holds the ACS achemso source (compile with `tectonic -X compile main.tex`, or pdflatex + bibtex) and `paper/manuscript.pdf` the compiled paper.
 
 ## Reproducibility notes
 

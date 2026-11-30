@@ -63,7 +63,7 @@ def validation(model, ref):
     rows["Forward model alone (single-bond)"] = metrics.hit1(np.where(valid, d["forward1"], -np.inf), y)
     rows["Stage 1 (6 weights)"] = metrics.hit1(oof["stage1"].astype(np.float64), y)
     rows["Two-expert cascade (12 weights)"] = np.where(inside, metrics.hit1(final, y), 0.)
-    rows["20-channel stack (40 weights)"] = ref["val_stack40"].astype(np.float64)
+    rows["40-weight ensemble"] = ref["val_stack40"].astype(np.float64)
     h_single, _ = head_oof(d, top, np.where(top, d["forward1_seed1051"], -np.inf), inside)
     h_8, _ = head_oof(d, top, d["forward2"], inside, shared=True, channels=(2, 1))
     t5 = {"Two-expert cascade (12 weights)": np.where(inside, metrics.hitk(np.where(np.isfinite(final), final, -1e30), y, 5), 0.),
@@ -72,7 +72,7 @@ def validation(model, ref):
                systems={k: system_row(v, d, t5.get(k)) for k, v in rows.items()})
     main = rows["Two-expert cascade (12 weights)"]
     out["contrasts"] = {
-        "cascade - stack": metrics.contrast(main, rows["20-channel stack (40 weights)"], keys),
+        "cascade - ensemble": metrics.contrast(main, rows["40-weight ensemble"], keys),
         "cascade - stage 1": metrics.contrast(main, rows["Stage 1 (6 weights)"], keys),
         "cascade - single-bond stage 2": metrics.contrast(main, h_single, keys),
         "8-weight variant - cascade": metrics.contrast(h_8, main, keys),
@@ -100,7 +100,7 @@ def external(name, model, model8, ref):
             "MIST seven-transform head (14 weights)": ref[f"{name}_mist7"].astype(np.float64),
             "Stage 1 (6 weights)": metrics.hit1(s1, y),
             "Two-expert cascade (12 weights)": metrics.hit1(final, y),
-            "20-channel stack (40 weights)": ref[f"{name}_stack40"].astype(np.float64),
+            "40-weight ensemble": ref[f"{name}_stack40"].astype(np.float64),
             "8-weight variant": metrics.hit1(s8, y)}
     t5 = {"Two-expert cascade (12 weights)": metrics.hitk(np.where(np.isfinite(final), final, -1e30), y, 5)}
     # Every query is scored; results are reported on the pre-registered primary set (GNPS: molecules in MIST's
@@ -117,7 +117,7 @@ def external(name, model, model8, ref):
                systems={k: system_row(v, d, t5.get(k)) for k, v in rows.items()})
     main = rows["Two-expert cascade (12 weights)"]
     out["contrasts"] = {k: metrics.contrast(main, rows[b], keys) for k, b in (
-        ("cascade - stack", "20-channel stack (40 weights)"), ("cascade - MIST seven-transform head", "MIST seven-transform head (14 weights)"),
+        ("cascade - ensemble", "40-weight ensemble"), ("cascade - MIST seven-transform head", "MIST seven-transform head (14 weights)"),
         ("cascade - MIST cosine", "MIST cosine (published scoring)"))}
     out["contrasts"]["8-weight variant - cascade"] = metrics.contrast(rows["8-weight variant"], main, keys)
     if d["mist4m_overlap"].any():
@@ -125,7 +125,7 @@ def external(name, model, model8, ref):
         out["excluding_mist_training_overlap"] = dict(
             spectra=int(m.sum()), molecules=int(len(np.unique(keys[m]))),
             systems={k: metrics.summary(v[m], keys[m]) for k, v in rows.items()},
-            cascade_minus_stack=metrics.contrast(main[m], rows["20-channel stack (40 weights)"][m], keys[m]))
+            cascade_minus_stack=metrics.contrast(main[m], rows["40-weight ensemble"][m], keys[m]))
     return out, {k: v for k, v in rows.items()}, keys
 
 
@@ -134,7 +134,7 @@ def pooled(per_set):
     keys = np.concatenate([k for _, k in per_set.values()])
     assert sum(len(np.unique(k)) for _, k in per_set.values()) == len(np.unique(keys))
     out = {}
-    for a, b in (("Two-expert cascade (12 weights)", "20-channel stack (40 weights)"),
+    for a, b in (("Two-expert cascade (12 weights)", "40-weight ensemble"),
                  ("8-weight variant", "Two-expert cascade (12 weights)"),
                  ("Two-expert cascade (12 weights)", "MIST cosine (published scoring)")):
         ha = np.concatenate([r[a] for r, _ in per_set.values()])

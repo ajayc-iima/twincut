@@ -1,0 +1,54 @@
+{
+ "mist_alone": {
+  "mist_cosine": 0.3849028405410135,
+  "mist_balanced": 0.39649118002684297,
+  "mist_whiten": 0.3584016481653551
+ },
+ "rate_table_only": {
+  "single_bond_alone": 0.24953391020428256,
+  "single_bond_trained_alone_seed1051": 0.298177818768153,
+  "stage1_with_rate_table_only": 0.47128115541857285,
+  "stage1_with_trained_seed1051": 0.4878190979927922,
+  "two_bond_alone_in_shortlist": 0.29047472425360715,
+  "two_bond_trained_alone_in_shortlist": 0.36811300582127104,
+  "cascade_with_rate_table_only_two_bond": 0.48345787553273406
+ },
+ "scaling_refit_rate_table": {
+  "0.125": {
+   "training_molecules": 2840,
+   "rate_table_only_alone": 0.24886989208990065,
+   "rate_table_only_stage1": 0.47098091694344113,
+   "forward_alone": 0.2830952894800547,
+   "stage1_oof": 0.4765387095699879
+  },
+  "0.25": {
+   "training_molecules": 5680,
+   "rate_table_only_alone": 0.2508253032610931,
+   "rate_table_only_stage1": 0.4725764699827123,
+   "forward_alone": 0.28888560292902277,
+   "stage1_oof": 0.48039677397542985
+  },
+  "0.5": {
+   "training_molecules": 11360,
+   "rate_table_only_alone": 0.2503242222332736,
+   "rate_table_only_stage1": 0.47130260102393934,
+   "forward_alone": 0.29807290026805205,
+   "stage1_oof": 0.4860691365948819
+  },
+  "1": {
+   "training_molecules": 22721,
+   "rate_table_only_alone": 0.24953391020428256,
+   "rate_table_only_stage1": 0.47133262487145255,
+   "forward_alone": 0.2977660631451153,
+   "stage1_oof": 0.4896591309332421
+  }
+ },
+ "end_to_end_swap_stage1": {
+  "note": "frozen stage-1 weights (in sample on validation); full lists; donor = same ion type, nearest precursor, other molecule",
+  "matched": 0.4904569074528777,
+  "both_donor": 0.06305436889872527,
+  "forward_donor_only": 0.3540211501702351,
+  "mist_donor_only": 0.266004855285055,
+  "random": 0.03628102129544104
+ }
+}

@@ -10,11 +10,11 @@
 | Forward model alone (single-bond) | 30.37 | 44.52 | 34.64 | 17.11 |
 | Stage 1 (6 weights) | 48.97 | 57.79 | 55.08 | 30.03 |
 | Two-expert cascade (12 weights) | 51.27 | 62.00 | 57.91 | 30.67 |
-| 20-channel stack (40 weights) | 50.52 | 59.02 | 56.46 | 32.08 |
+| 40-weight ensemble | 50.52 | 59.02 | 56.46 | 32.08 |
 
 | Contrast | per spectrum (95% CI) | molecule-averaged (95% CI) |
 |---|---:|---:|
-| cascade - stack | +0.75 (-0.54 to +2.02) | +2.97 (+2.02 to +3.95) |
+| cascade - ensemble | +0.75 (-0.54 to +2.02) | +2.97 (+2.02 to +3.95) |
 | cascade - stage 1 | +2.30 (+1.24 to +3.32) | +4.21 (+3.41 to +5.07) |
 | cascade - single-bond stage 2 | +2.20 (+1.19 to +3.15) | +4.73 (+3.95 to +5.55) |
 | 8-weight variant - cascade | +0.18 (-0.87 to +1.18) | -0.48 (-1.20 to +0.23) |
@@ -30,12 +30,12 @@
 | MIST seven-transform head (14 weights) | 33.65 | 34.29 | 33.72 | 18.18 |
 | Stage 1 (6 weights) | 40.36 | 39.47 | 40.34 | 45.45 |
 | Two-expert cascade (12 weights) | 40.89 | 39.60 | 40.87 | 45.45 |
-| 20-channel stack (40 weights) | 39.95 | 38.45 | 39.96 | 36.36 |
+| 40-weight ensemble | 39.95 | 38.45 | 39.96 | 36.36 |
 | 8-weight variant | 37.82 | 36.06 | 37.74 | 54.55 |
 
 | Contrast | per spectrum (95% CI) | molecule-averaged (95% CI) |
 |---|---:|---:|
-| cascade - stack | +0.95 (-1.59 to +3.65) | +1.16 (-0.96 to +3.23) |
+| cascade - ensemble | +0.95 (-1.59 to +3.65) | +1.16 (-0.96 to +3.23) |
 | cascade - MIST seven-transform head | +7.24 (+3.62 to +11.17) | +5.31 (+2.42 to +8.04) |
 | cascade - MIST cosine | +9.83 (+6.30 to +13.78) | +8.96 (+6.07 to +11.80) |
 | 8-weight variant - cascade | -3.08 (-4.30 to -1.93) | -3.54 (-5.23 to -2.03) |
@@ -50,12 +50,12 @@
 | MIST seven-transform head (14 weights) | 34.60 | 38.86 | 42.28 | 15.13 |
 | Stage 1 (6 weights) | 48.61 | 52.56 | 57.96 | 24.91 |
 | Two-expert cascade (12 weights) | 50.97 | 54.56 | 60.85 | 25.94 |
-| 20-channel stack (40 weights) | 47.44 | 52.56 | 56.85 | 23.61 |
+| 40-weight ensemble | 47.44 | 52.56 | 56.85 | 23.61 |
 | 8-weight variant | 49.42 | 52.54 | 59.71 | 23.34 |
 
 | Contrast | per spectrum (95% CI) | molecule-averaged (95% CI) |
 |---|---:|---:|
-| cascade - stack | +3.53 (+2.36 to +4.67) | +2.01 (+0.83 to +3.14) |
+| cascade - ensemble | +3.53 (+2.36 to +4.67) | +2.01 (+0.83 to +3.14) |
 | cascade - MIST seven-transform head | +16.37 (+14.73 to +18.04) | +15.70 (+14.16 to +17.25) |
 | cascade - MIST cosine | +16.70 (+15.04 to +18.39) | +15.92 (+14.25 to +17.60) |
 | 8-weight variant - cascade | -1.55 (-2.32 to -0.76) | -2.02 (-2.90 to -1.18) |
@@ -70,12 +70,12 @@
 | MIST seven-transform head (14 weights) | 35.22 | 39.33 | 42.16 | 17.91 |
 | Stage 1 (6 weights) | 47.10 | 51.28 | 55.88 | 25.21 |
 | Two-expert cascade (12 weights) | 49.96 | 53.33 | 59.44 | 26.31 |
-| 20-channel stack (40 weights) | 46.55 | 51.31 | 55.55 | 24.10 |
+| 40-weight ensemble | 46.55 | 51.31 | 55.55 | 24.10 |
 | 8-weight variant | 48.32 | 51.36 | 58.01 | 24.17 |
 
 | Contrast | per spectrum (95% CI) | molecule-averaged (95% CI) |
 |---|---:|---:|
-| cascade - stack | +3.41 (+2.26 to +4.59) | +2.01 (+0.84 to +3.16) |
+| cascade - ensemble | +3.41 (+2.26 to +4.59) | +2.01 (+0.84 to +3.16) |
 | cascade - MIST seven-transform head | +14.74 (+13.24 to +16.31) | +14.00 (+12.53 to +15.52) |
 | cascade - MIST cosine | +15.78 (+14.20 to +17.40) | +15.23 (+13.70 to +16.82) |
 | 8-weight variant - cascade | -1.64 (-2.52 to -0.79) | -1.96 (-2.82 to -1.10) |
@@ -84,6 +84,6 @@
 
 | Contrast | per spectrum (95% CI) | molecule-averaged (95% CI) |
 |---|---:|---:|
-| Two-expert cascade (12 weights) - 20-channel stack (40 weights) | +2.68 (+1.51 to +3.90) | +1.82 (+0.84 to +2.86) |
+| Two-expert cascade (12 weights) - 40-weight ensemble | +2.68 (+1.51 to +3.90) | +1.82 (+0.84 to +2.86) |
 | 8-weight variant - Two-expert cascade (12 weights) | -2.05 (-2.73 to -1.39) | -2.35 (-3.13 to -1.61) |
 | Two-expert cascade (12 weights) - MIST cosine (published scoring) | +14.44 (+12.83 to +16.17) | +14.41 (+13.07 to +15.83) |
