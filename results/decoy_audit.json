@@ -1,0 +1,54 @@
+{
+ "method": "Decoys (candidates other than the target) whose first InChIKey block appears in MIST's 4M augmentation set (msg_4M_mces2.tsv, formula-prefiltered, RDKit InChIKeys). Hit@1 without them: frozen per-candidate scores with those decoys set to -inf, no refit or rescoring; primary spectra only.",
+ "massbank": {
+  "queries": 2536,
+  "targets_in_4m": 0.14944794952681387,
+  "decoys_in_4m_mean_per_list": 0.07172236861073533,
+  "decoys_in_4m_pooled": 0.06603077912242879,
+  "cascade": {
+   "all": 0.4089239944794953,
+   "without_4m_decoys": 0.42312133844073907
+  },
+  "mist_cosine": {
+   "all": 0.310669482988095,
+   "without_4m_decoys": 0.3284289676928097
+  },
+  "primary_spectra": 2536
+ },
+ "gnps": {
+  "queries": 5822,
+  "targets_in_4m": 0.11336310546204054,
+  "decoys_in_4m_mean_per_list": 0.0653504174513244,
+  "decoys_in_4m_pooled": 0.05529770185514771,
+  "cascade": {
+   "all": 0.5096861681518792,
+   "without_4m_decoys": 0.5207283998450213
+  },
+  "mist_cosine": {
+   "all": 0.3426786891677081,
+   "without_4m_decoys": 0.3557550161727449
+  },
+  "primary_spectra": 5162
+ },
+ "gnps_fresh": {
+  "queries": 5653,
+  "targets_in_4m": 0.10242349195117637,
+  "decoys_in_4m_mean_per_list": 0.06358413418231344,
+  "decoys_in_4m_pooled": 0.05698237530909335,
+  "cascade": {
+   "all": 0.4996058336618053,
+   "without_4m_decoys": 0.5120220733149389
+  },
+  "mist_cosine": {
+   "all": 0.3417578488164199,
+   "without_4m_decoys": 0.35026747001520353
+  },
+  "primary_spectra": 5074
+ },
+ "massbank_pubchem": {
+  "queries": 2536,
+  "targets_in_4m": 0.14944794952681387,
+  "decoys_in_4m_mean_per_list": 0.07625795316812486,
+  "decoys_in_4m_pooled": 0.07094446765740305
+ }
+}

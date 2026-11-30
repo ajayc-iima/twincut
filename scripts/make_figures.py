@@ -62,7 +62,7 @@ def fig_accuracy(t):
     systems = [("MIST cosine (published scoring)", "MIST cosine", LIGHT),
                ("MIST seven-transform head (14 weights)", "MIST 7-transform head", GREY),
                ("40-weight ensemble", "40-weight ensemble", INK2),
-               ("Two-expert cascade (12 weights)", "Two-expert cascade (12)", BLUE)]
+               ("Two-expert cascade (12 weights)", "TwinCut (12)", BLUE)]
     fig, axes = plt.subplots(1, 4, figsize=(7.2, 2.7), sharey=True)
     for ax, (title, block) in zip(axes, sets):
         xs = []
@@ -102,7 +102,7 @@ def fig_contrasts(t):
             ax.text(hi + .25, i, f"{d:+.2f}", va="center", fontsize=6.5, color=INK)
         ax.axvline(0, color=INK2, lw=.6)
         ax.set_yticks(range(len(rows)), [r[0] for r in rows[::-1]])
-        ax.set_title(f"{title}: cascade (12) − ensemble (40), points", fontsize=8, color=INK)
+        ax.set_title(f"{title}: TwinCut (12) − ensemble (40), points", fontsize=8, color=INK)
         ax.set_xlim(-2.5, 5.5)
         ax.grid(axis="x", color="#e6e5e0", lw=.5)
         ax.set_axisbelow(True)

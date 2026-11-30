@@ -1,6 +1,6 @@
-# Two-expert MS/MS structure retrieval
+# TwinCut: two-expert MS/MS structure retrieval
 
-This repository holds the code, trained models and scripts for the paper in [paper/manuscript.pdf](paper/manuscript.pdf) (LaTeX source in `paper/latex/`). The model ranks the candidate structures of a tandem mass spectrum when the molecular formula is known (the MassSpecGym formula-known retrieval task).
+This repository holds the code, trained models and scripts for the paper in [paper/manuscript.pdf](paper/manuscript.pdf) (LaTeX source in `paper/latex/`). The model, TwinCut, ranks the candidate structures of a tandem mass spectrum when the molecular formula is known (the MassSpecGym formula-known retrieval task).
 
 It combines two experts with 12 fitted weights:
 
