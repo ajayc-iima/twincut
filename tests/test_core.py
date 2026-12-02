@@ -41,6 +41,38 @@ def test_fusion_is_order_invariant():
 def test_shortlist_size():
     s = np.where(np.arange(256) < 100, np.random.default_rng(1).normal(size=(3, 256)), -np.inf)
     assert (fusion.shortlist(s).sum(1) == 32).all()
+    narrow = np.array([[1., -np.inf, 2.], [-np.inf, 4., 5.]])
+    np.testing.assert_array_equal(fusion.shortlist(narrow), np.isfinite(narrow))
+
+
+def test_cascade_fit_excludes_outer_fold(monkeypatch):
+    from twoexpert.validation import stage1_plan, stage2_oof
+
+    keys = np.repeat(np.array(list("abcdef")), 2)
+    shape = (len(keys), 4)
+    rng = np.random.default_rng(84)
+    d = dict(keys=keys, sodium=np.zeros(len(keys), bool))
+    for name in ("mist_balanced", "mist_whiten", "forward1"):
+        d[name] = rng.normal(size=shape)
+    d["labels"] = np.zeros(shape, bool)
+    d["labels"][:, 0] = True
+
+    def predict(data):
+        fold_ids, scores = stage1_plan(data)
+        shortlists = np.array([fusion.shortlist(s, 3) for s in scores])
+        return fold_ids, scores, stage2_oof(data, fold_ids, shortlists, data["forward1"])
+
+    def fit(X, mask, labels, sodium, keys):
+        return np.tile(X[labels].mean(0), (2, 1))
+
+    monkeypatch.setattr(fusion, "fit", fit)
+    fold_ids, first, final = predict(d)
+    held = fold_ids == 0
+    altered = dict(d, labels=d["labels"].copy())
+    altered["labels"][held] = np.roll(altered["labels"][held], 1, axis=1)
+    _, other_first, other_final = predict(altered)
+    np.testing.assert_array_equal(first[0], other_first[0])
+    np.testing.assert_array_equal(final[held], other_final[held])
 
 
 def test_two_bond_middle_product():

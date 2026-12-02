@@ -8,6 +8,7 @@
 6. Second charge carrier inside stage 1: single-bond models retrained with the Na+-retaining branch only.
 7. The 12 fitted weights.
 """
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -17,8 +18,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from twoexpert import controls, fusion, metrics, mist, paths  # noqa: E402
 from twoexpert.data import Split  # noqa: E402
+from twoexpert.validation import stage2_oof  # noqa: E402
 from evaluate import bundle  # noqa: E402
-from stratify import MASS, LENGTH, bands  # noqa: E402
+from stratify import bands  # noqa: E402
 
 MODEL = json.loads((paths.MODELS / "fusion.json").read_text())
 
@@ -52,6 +54,12 @@ def blind_mist(split_pool, split_valid, fingerprints):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--test-library", type=Path, default=paths.data() / "review_inputs/test",
+                        help="directory with the official test candidate pool.npy and packed fp.npy")
+    parser.add_argument("--sodium-only-scores", type=Path, default=paths.data() / "review_inputs/sodium_only_val.npy",
+                        help="validation scores of the sodium-retaining-only single-bond model")
+    a = parser.parse_args()
     import torch
     torch.set_num_threads(6)
     rec = {}
@@ -65,10 +73,10 @@ def main():
                                                     top1=float(h[m].mean()), top1_macro=metrics.macro(h[m], t["keys"][m])),
                                overlap_only=dict(spectra=int((~m).sum()), top1=float(h[~m].mean())))
     # 2
-    strata = json.loads((paths.RESULTS / "strata.json").read_text())
     v = bundle("val")
-    oof = np.load(paths.data() / "scores/val_oof.npz")["final"].astype(np.float64)
-    hv = np.where((np.isfinite(v["forward2"]) & v["labels"]).any(1), metrics.hit1(oof, v["labels"]), 0.)
+    with np.load(paths.data() / "scores/val_oof.npz") as oof:
+        hv = np.where((oof["shortlist"] & v["labels"]).any(1), metrics.hit1(oof["final"], v["labels"]), 0.)
+        s1 = oof["stage1"].astype(np.float64)
     mv, lv = bands(v)
     rw = {}
     for name in ("massbank", "gnps", "gnps_fresh"):
@@ -91,19 +99,18 @@ def main():
                         validation_protonated_unweighted=float(hv[~v["sodium"]].mean()))
     rec["reweighting"] = rw
     # 3
-    s1 = np.load(paths.data() / "scores/val_oof.npz")["stage1"].astype(np.float64)
     y = v["labels"]
     rec["stage1_recall_at_k"] = {str(k): float(metrics.hitk(np.where(np.isfinite(s1), s1, -1e30), y, k).mean())
                                  for k in (1, 5, 8, 16, 24, 32, 64, 128, 256)}
     top32 = np.isfinite(v["forward2"])
+    with np.load(paths.data() / "scores/val_fold_plan.npz") as plan:
+        fold_ids, scores = plan["fold_ids"], plan["scores"]
     sweep = {}
     for k in (8, 16, 24, 32):
-        topk = fusion.shortlist(s1, k) & top32
+        shortlists = np.array([fusion.shortlist(s.astype(np.float64), k) for s in scores])
+        topk = shortlists[fold_ids, np.arange(len(y))]
         inside = (topk & y).any(1)
-        X, _ = fusion.features(v["mist_balanced"], v["mist_whiten"], np.where(topk, v["forward2"], -np.inf), topk)
-        X = X.astype(np.float32)
-        s = np.full(topk.shape, -np.inf)
-        s[inside] = fusion.out_of_fold(X[inside], topk[inside], y[inside], v["sodium"][inside], v["keys"][inside])
+        s = stage2_oof(v, fold_ids, shortlists, v["forward2_cv"])
         sweep[str(k)] = dict(recall=float(inside.mean()), cascade_top1=float(np.where(inside, metrics.hit1(s, y), 0.).mean()))
     rec["shortlist_size"] = sweep
     # 4
@@ -113,9 +120,8 @@ def main():
     zero = np.where(top32, 0., -np.inf)
     hb = np.where(inside, metrics.hit1(stage2_frozen(bal_b, whi_b, zero, top32, v["sodium"]), y), 0.)
     rec["uninformative_fixed_shortlist"] = dict(validation=float(hb.mean()), validation_chance=float(np.where(inside, 1 / top32.sum(1), 0.).mean()))
-    W = "C:/Users/chou_/Documents/Codex/2026-11-16/let/work/paper_table3/"
-    pool_t = np.load(W + "pool.npy")
-    fp_t = np.load(W + "fp.npy", mmap_mode="r")
+    pool_t = np.load(a.test_library / "pool.npy")
+    fp_t = np.load(a.test_library / "fp.npy", mmap_mode="r")
     valid_t = pool_t >= 0
     bal_t, whi_t = blind_mist(pool_t, valid_t, fp_t)
     inside_t = (top_t & t["labels"]).any(1)
@@ -129,7 +135,7 @@ def main():
     rec["donors_validation"] = dict(same_formula=float((formula[donor] == formula).mean()), donor_target_in_recipient_list=float(in_list.mean()),
                                     same_molecule=int((v["keys"][donor] == v["keys"]).sum()))
     # 6
-    pi0 = np.load("C:/Users/chou_/Documents/Codex/2026-11-16/let/work/graph_cut_gnn12_pi0/val.npy")
+    pi0 = np.load(a.sodium_only_scores)
     valid = np.isfinite(v["mist_balanced"])
 
     def stage1_oof(f):

@@ -5,21 +5,21 @@
   "retrained": -0.58091
  },
  "alone_within_shortlist_top1": {
-  "released": 0.36811,
-  "retrained": 0.36604
+  "released": 0.3681113974008685,
+  "retrained": 0.3660357324961208
  },
  "cascade_out_of_fold_top1": {
-  "released": 0.5127,
-  "retrained": 0.51411,
-  "difference": 0.00142,
+  "released": 0.5122168107811347,
+  "retrained": 0.5143785278020828,
+  "difference": 0.002161717020948067,
   "ci": [
-   -0.00034,
-   0.00344
+   0.00035497955047252163,
+   0.004158831449947083
   ],
-  "difference_molecule_averaged": -0.00065,
+  "difference_molecule_averaged": 0.0008248800816686516,
   "ci_molecule_averaged": [
-   -0.00231,
-   0.00097
+   -0.001021799233614315,
+   0.0026686061973811843
   ]
  }
 }

@@ -162,7 +162,7 @@ Stage~1 uses three channels for every candidate: MIST balanced, MIST whitened an
 
 Stage~2 re-scores each list's 32 best candidates. The MIST similarities, still computed on the full list, are re-standardised within the 32, and the raw two-bond score replaces the single-bond score: 6 more weights. Candidates outside the shortlist rank below all shortlisted ones.
 
-Weights are fitted by full-batch L-BFGS (200 iterations, initial value 0.1) with an L2 penalty of $10^{-3}$ on the listwise cross-entropy. Every spectrum is kept, with weight $\min(n,5)/n$ for a molecule with $n$ spectra. Stage~1 is fitted first. Stage~2 is fitted on the spectra whose target reached the shortlist; the others count as misses in every evaluation. For external and test scoring, only these fusion weights are refitted on all of validation; MIST and the forward models stay as trained. Table~\ref{tab:weights} lists the 12 frozen weights.
+Weights are fitted by full-batch L-BFGS (200 iterations, initial value 0.1) with an L2 penalty of $10^{-3}$ on the listwise cross-entropy. A molecule with $n$ spectra gives each spectrum a weight of $\min(n,5)/n$. Stage~2 fits on spectra whose target reached the shortlist. Targets dropped by stage~1 count as misses. For the frozen external and test model, stage~1 fits on all of validation and stage~2 fits on the original validation shortlists generated out of fold by stage~1. MIST and the forward models stay as trained. Table~\ref{tab:weights} lists the 12 frozen weights.
 
 \begin{table}
 \caption{The 12 frozen fusion weights (Bal., balanced; Whit., whitened; Fwd., forward). MIST channels are standardised within the list; the forward scores are raw log-likelihood ratios.}
@@ -191,7 +191,7 @@ The twelve channels are not part of the released code. The ensemble's per-spectr
 \subsection{Evaluation}
 Hit@$k$ credits ties fractionally: a target tied with $t-1$ other candidates at rank $k$ or above counts $\min(1, (k-a)/t)$, where $a$ candidates score strictly higher. On the test lists we also report the leaderboard's tie convention,\cite{liu2026} which orders tied candidates by their list position and gives integer counts.
 
-We report Hit@1 per spectrum and per molecule. The per-molecule value first averages all spectra of each molecule, then averages over molecules. Intervals are 95\% percentile intervals from 2,500 molecule-cluster bootstrap resamples; per-spectrum values are recomputed as ratios (hits over spectra) in each resample. Contrasts are paired. Paired differences are computed before rounding, so they can differ by 0.01 from differences of rounded marginals. Validation results are out of fold over three molecule-grouped folds.
+We report Hit@1 per spectrum and per molecule. The per-molecule value first averages all spectra of each molecule, then averages over molecules. Intervals are 95\% percentile intervals from 2,500 molecule-cluster bootstrap resamples. Per-spectrum values are recomputed as ratios (hits over spectra) in each resample. Contrasts are paired. Paired differences are computed before rounding, so they can differ by 0.01 from differences of rounded marginals. To evaluate the full cascade on validation, we use three outer molecule-grouped folds. In each fold we fit the stage-1 weights and standardisation floors on the training portion, then use that stage-1 fit to shortlist candidates in both portions. We fit the stage-2 weights and floors on the training shortlists and score the held-out shortlists. No held-out labels enter either fit.
 
 The first external comparison was pre-registered as per-spectrum non-inferiority: two-sided 95\% CI lower bound above $-1.0$ point on each set. On the fresh GNPS set, three pre-registered hypotheses were tested:
 \begin{itemize}
@@ -213,14 +213,14 @@ Each test was one-sided for superiority (difference $>0$), with $p$-values from 
 \section{Results and Discussion}
 
 \subsection{Validation}
-Table~\ref{tab:main} gives the out-of-fold validation results. MIST with cosine scoring ranks the correct structure first for 38.49\% of spectra. Its balanced and whitened similarities alone score 39.65\% and 35.84\%. The single-bond forward model alone scores 30.37\% (three-seed mean; 29.82\% for seed 1051 alone). Stage~1 reaches 48.97\% and the cascade 51.27\% (62.00\% per molecule).
+Table~\ref{tab:main} gives the out-of-fold validation results. MIST with cosine scoring ranks the correct structure first for 38.49\% of spectra. Its balanced and whitened similarities alone score 39.65\% and 35.84\%. The single-bond forward model alone scores 30.37\% (three-seed mean; 29.82\% for seed 1051 alone). Stage~1 reaches 48.99\% and the cascade 51.22\% (61.98\% per molecule).
 
-Two-bond cleavages are what stage~2 adds: with the single-bond model in stage~2, the cascade loses 2.20 points (CI 1.19 to 3.15). The learned per-bond rates matter too. With the rate table alone ($u_c=0$), the single-bond model scores 24.95\% and stage~1 47.13\%. A rate-table-only two-bond model reduces the cascade to 48.35\%. A two-bond model retrained from scratch with the released code gives the same accuracy within noise (51.41\%).
+Replacing the two-bond score in stage~2 with the single-bond score lowers Hit@1 by 2.32 points (CI 1.30 to 3.31). With the rate table alone ($u_c=0$), the single-bond model scores 24.95\% and stage~1 scores 47.13\%. Using only the rate table for two-bond scoring lowers the cascade's Hit@1 to 48.22\%. Using a retrained two-bond checkpoint gives 51.44\%, a gain of 0.22 points over the released checkpoint (CI 0.04 to 0.42).
 
-The stage-1 shortlist contains the target for 83.39\% of validation spectra (recall 66.82\% at 5, 77.66\% at 16, 89.91\% at 64 and 96.19\% at 128). Rebuilding the cascade with 8, 16, 24 or 32 shortlisted candidates gives 51.27\%, 51.47\%, 51.39\% and 51.26\%. The size of 32 was fixed in advance, and these differences are within noise.
+The stage-1 shortlist contains the target for 83.38\% of validation spectra (recall 66.82\% at 5, 77.68\% at 16, 89.92\% at 64 and 96.19\% at 128). Rebuilding the cascade with 8, 16, 24 or 32 shortlisted candidates gives 51.40\%, 51.47\%, 51.41\% and 51.22\%. The size of 32 was fixed in advance.
 
 \begin{table*}
-\caption{Hit@1 (\%) of frozen systems; per-molecule values in parentheses. W: fitted weights. Validation is out of fold. MassBank$^{\mathrm{PC}}$: MassBank spectra with PubChem decoys. The MIST seven-transform head was not refitted out of fold here. Dashes for MassBank$^{\mathrm{PC}}$: only the three systems named in its pre-registration were scored.}
+\caption{Hit@1 (\%) with per-molecule values in parentheses. W is the number of fitted weights. TwinCut and its variants use outer folds on validation and frozen weights on external sets. The ensemble uses stored comparison outcomes. MassBank$^{\mathrm{PC}}$ uses PubChem decoys. Dashes denote unavailable comparisons.}
 \label{tab:main}
 \small
 \resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrr}
@@ -229,10 +229,10 @@ System & W & Validation & MassBank & MassBank$^{\mathrm{PC}}$ & GNPS & GNPS fres
 \midrule
 MIST, cosine & 0 & 38.49 (42.54) & 31.07 (30.64) & 32.25 (32.45) & 34.27 (38.64) & 34.18 (38.09) \\
 MIST seven-transform head & 14 & -- & 33.65 (34.29) & -- & 34.60 (38.86) & 35.22 (39.33) \\
-Stage 1 & 6 & 48.97 (57.79) & 40.36 (39.47) & -- & 48.61 (52.56) & 47.10 (51.28) \\
-\textbf{TwinCut (cascade)} & \textbf{12} & \textbf{51.27 (62.00)} & \textbf{40.89 (39.60)} & \textbf{40.42 (37.90)} & \textbf{50.97 (54.56)} & \textbf{49.96 (53.33)} \\
+Stage 1 & 6 & 48.99 (57.80) & 40.36 (39.47) & -- & 48.61 (52.56) & 47.10 (51.28) \\
+\textbf{TwinCut (cascade)} & \textbf{12} & \textbf{51.22 (61.98)} & \textbf{40.89 (39.60)} & \textbf{40.42 (37.90)} & \textbf{50.97 (54.56)} & \textbf{49.96 (53.33)} \\
 40-weight ensemble & 40 & 50.52 (59.02) & 39.95 (38.45) & 40.06 (37.13) & 47.44 (52.56) & 46.55 (51.31) \\
-Eight-weight variant & 8 & 51.45 (61.52) & 37.82 (36.06) & -- & 49.42 (52.54) & 48.32 (51.36) \\
+Eight-weight variant & 8 & 51.44 (61.46) & 37.82 (36.06) & -- & 49.42 (52.54) & 48.32 (51.36) \\
 \bottomrule
 \end{tabular}}
 \end{table*}
@@ -244,7 +244,7 @@ Eight-weight variant & 8 & 51.45 (61.52) & 37.82 (36.06) & -- & 49.42 (52.54) & 
 \toprule
 Set & [M+H]$^+$ & [M+Na]$^+$ \\
 \midrule
-Validation & 57.91 (56.46) & 30.67 (32.08) \\
+Validation & 57.98 (56.46) & 30.27 (32.08) \\
 Test lists & 60.15 (--) & 31.92 (--) \\
 MassBank & 40.87 (39.96) & -- (11 spectra) \\
 GNPS & 60.85 (56.85) & 25.94 (23.61) \\
@@ -332,10 +332,10 @@ Per spectrum, H1 is 3.41 points (CI 2.26 to 4.59).
 \label{fig:stack}
 \end{figure*}
 
-\textit{Why accuracy differs between data sets.} The sets differ in molecule size: the median precursor $m/z$ is 505 on validation, 271 on MassBank and 313 on GNPS. They also differ in list length (median 191 on validation against 256 externally). We reweighted validation spectra to each external set's joint distribution over precursor-$m/z$ bands ($<200$, 200--300, 300--400, 400--500, $\geq500$) and list-length bands (2--32, 33--128, 129--255, 256). The reweighted per-spectrum Hit@1 is 57.07\% for MassBank, 56.06\% for GNPS and 56.34\% for the fresh set, above the unweighted 51.27\%. Reweighting by mass alone gives 49.66--53.57\% and by list length alone 49.94--55.06\%, so the rise comes from the joint shift towards small molecules in long lists, which are well represented on validation. Restricted to [M+H]$^+$, the reweighted values are 58.4--58.7\%, close to the unweighted 57.91\%. On GNPS, [M+H]$^+$ accuracy (60.85\% and 59.44\%) matches this, and the lower overall score follows from its larger share of [M+Na]$^+$ spectra. MassBank [M+H]$^+$ spectra (40.87\%) remain far below it. Size, list length and decoy source (above) do not explain MassBank; what remains confounded in our sets is chemistry and acquisition.
+\textit{Why accuracy differs between data sets.} The sets differ in molecule size: the median precursor $m/z$ is 505 on validation, 271 on MassBank and 313 on GNPS. They also differ in list length (median 191 on validation against 256 externally). We reweighted validation spectra to each external set's joint distribution over precursor-$m/z$ bands ($<200$, 200--300, 300--400, 400--500, $\geq500$) and list-length bands (2--32, 33--128, 129--255, 256). The reweighted per-spectrum Hit@1 is 56.57\% for MassBank, 55.62\% for GNPS and 55.91\% for the fresh set, above the unweighted 51.22\%. Reweighting by mass alone gives 49.31--53.23\% and by list length alone 49.85--55.05\%. The joint reweighting gives greater influence to small molecules in long lists, which are well represented on validation. Restricted to [M+H]$^+$, the reweighted values are 57.9--58.2\%, close to the unweighted 57.98\%. On GNPS, [M+H]$^+$ accuracy (60.85\% and 59.44\%) is at least as high, and the lower overall score follows from its larger share of [M+Na]$^+$ spectra. MassBank [M+H]$^+$ spectra (40.87\%) remain far below it. Size, list length and decoy source (above) do not explain MassBank. Chemistry and acquisition remain confounded in these sets.
 
 \subsection{The model reads the spectrum}
-On validation, the frozen cascade scores 51.28\% in sample, against 51.27\% out of fold. With the stage-1 shortlist kept, Hit@1 falls to 7.97\% when both experts read a donor spectrum (chance within the shortlist 5.08\%). Swapping only the forward expert or only MIST gives 34.01\% or 39.13\% (Figure~\ref{fig:swap}). Because the shortlist was chosen with the matched spectrum, these partial swaps keep some true information.
+With frozen fusion weights and the fixed control shortlist, the matched-spectrum run scores 51.28\% on validation. Hit@1 falls to 7.97\% when both experts read a donor spectrum (chance within the shortlist 5.08\%). Swapping only the forward expert or only MIST gives 34.01\% or 39.13\% (Figure~\ref{fig:swap}). Because the shortlist was chosen with the matched spectrum, these partial swaps keep some true information.
 
 End to end, with stage~1 also reading the donor over the full lists, stage-1 Hit@1 is \SWAPBOTH{} with both experts swapped (random 3.63\%), \SWAPFWD{} with only the forward model swapped and \SWAPMIST{} with only MIST swapped (matched: \SWAPMATCHED, frozen weights). Stage~2 was not rerun here, because that would need two-bond scores for new shortlists. With an uninformative spectrum the cascade scores 5.56\% (random 3.63\%). On the kept shortlist, stage~2 alone scores 12.99\% with an uninformative spectrum (chance 5.08\%). The list-relative MIST terms favour typical members of a shortlist, and the donor's 7.97\% is below this reference, so a wrong spectrum actively misleads the model. Shuffling candidate lists changed no metric on any set; the shortlist tie-break affected at most five validation targets and one external target per shuffle.
 
@@ -355,9 +355,9 @@ The fusion is a listwise softmax, so the probability of the top candidate is the
 \end{figure}
 
 \subsection{Data scaling}
-We retrained the single-bond model (seed 1051) on 12.5\%, 25\% and 50\% of the 22,721 training molecules. The rate table was refitted within each fraction, and the full-data point was retrained the same way. Alone on validation, the model scores 28.31\%, 28.89\% and \SCALEHALFALONE, against \SCALEFULLALONE{} with all molecules. In stage~1 (seed 1051 only) it scores 47.65\%, 48.04\% and \SCALEHALFSTAGE, against \SCALEFULLSTAGE. These full-data values differ from the released seed-1051 model (29.82\% alone, 48.78\% in stage~1) only through the retraining; the 48.97\% stage~1 of Table~\ref{tab:main} averages three seeds. The rate table alone changes little with data (24.89\% at 12.5\%, 24.95\% at 100\%).
+We retrained the single-bond model (seed 1051) on 12.5\%, 25\% and 50\% of the 22,721 training molecules. The rate table was refitted within each fraction, and the full-data point was retrained the same way. Alone on validation, the model scores 28.31\%, 28.89\% and \SCALEHALFALONE, against \SCALEFULLALONE{} with all molecules. In stage~1 (seed 1051 only) it scores 47.65\%, 48.04\% and \SCALEHALFSTAGE, against \SCALEFULLSTAGE. In this scaling analysis the released seed-1051 model scores 29.82\% alone and 48.78\% in stage~1. The stage-1 result in Table~\ref{tab:main} averages three seeds. The rate table alone changes little with data (24.89\% at 12.5\%, 24.95\% at 100\%).
 
-Doubling the training data adds well under a point to the fused model, whereas widening the hypothesis space from one to two cuts adds 2.2 points. Inside stage~1 the frozen MIST expert carries much of the accuracy, which compresses any forward-model gain. The single seed per fraction also leaves differences of a few tenths within noise (seed-to-seed spread is about 0.2 points). Figure~\ref{fig:scaling} shows the curves with the rate table fitted on all data; refitting it per fraction gives nearly the same values.
+Doubling the training data adds well under a point to the fused model, and using two-bond scores in stage~2 adds 2.32 points over using single-bond scores there. Inside stage~1 the frozen MIST expert carries much of the accuracy, which compresses any forward-model gain. The single seed per fraction also leaves differences of a few tenths within noise (seed-to-seed spread is about 0.2 points). Figure~\ref{fig:scaling} shows the curves with the rate table fitted on all data. Refitting it per fraction gives nearly the same values.
 
 \begin{figure}
 \includegraphics[width=\columnwidth]{fig7_scaling.pdf}
@@ -365,7 +365,8 @@ Doubling the training data adds well under a point to the fused model, whereas w
 \label{fig:scaling}
 \end{figure}
 
-\subsection{What did not help}
+\subsection{Exploratory ablations}
+The attention, hydrogen-shift, MIST likelihood-ratio and peak-weighting experiments below use the earlier development protocol. In the cascade comparisons, the stage-2 fits used a shared set of stage-1 shortlists. These comparisons are exploratory. The eight-weight variant was reevaluated with the outer-fold procedure.
 \textit{Attention model.} We tested a learned peak-to-fragment model with 279,842 parameters. It has a two-layer peak transformer (width 64, four heads, Fourier features of $m/z$ and neutral loss), a per-peak query that re-weights the hypotheses in its mass window, a learned and normalised mass-error kernel, and two-bond tokens. It was initialised from the single-bond model and trained with the same recipe. Alone on a fixed 32-candidate shortlist (the stage-1 top 32 of the 20-channel ensemble), it scored 37.32\%, against 36.89\% for the two-bond model without attention (Figure~\ref{fig:ablation}). The single-bond model scores 30.04\% on this shortlist, not 29.82\%, because the shortlist differs. Replacing the two-bond score in stage~2 by the attention score added 0.46 points to the cascade (CI $-0.63$ to 1.54). The interval cannot exclude a gain of up to about 1.5 points.
 
 \textit{Other changes.} Each was compared with the cascade on validation:
@@ -376,10 +377,10 @@ Doubling the training data adds well under a point to the fused model, whereas w
 \item entropy-based weights,\cite{li2021entropy} $w_j\propto I_j^{\,q}$ with $q=0.25+0.25S$ when the spectral entropy $S<3$ and $q=1$ otherwise: $-0.32$ (CI $-0.64$ to $-0.03$).
 \end{itemize}
 
-\textit{Eight-weight variant.} It tied the cascade on validation but lost 2.35 points per molecule on MassBank and GNPS pooled (CI $-3.13$ to $-1.61$).
+\textit{Eight-weight variant.} On validation its per-spectrum difference from the cascade was $+0.22$ points (CI $-0.84$ to 1.30). It lost 2.35 points per molecule on MassBank and GNPS pooled (CI $-3.13$ to $-1.61$).
 
 \subsection{The second charge carrier}
-Retraining the single-bond model with the Na$^+$-retaining branch only lowers stage~1 from 48.97\% to 48.78\% on validation. On [M+Na]$^+$ spectra the dual-carrier model is better by 0.82 points per spectrum (CI $-0.31$ to 2.01) and 1.81 per molecule (CI 0.39 to 3.16). In an earlier 20-channel ensemble the same change cost 1.23 points per spectrum on validation [M+Na]$^+$ (CI 0.48 to 1.96) and 1.37 on the first GNPS set (CI 0.27 to 2.58). The effect is small but consistent in direction.
+In a standalone stage-1 comparison, retraining the single-bond model with the Na$^+$-retaining branch only lowers validation Hit@1 from 48.97\% to 48.77\%. On [M+Na]$^+$ spectra the dual-carrier model is better by 0.83 points per spectrum (CI $-0.30$ to 2.02) and 1.85 per molecule (CI 0.42 to 3.22). In an earlier 20-channel ensemble the same change cost 1.23 points per spectrum on validation [M+Na]$^+$ (CI 0.48 to 1.96) and 1.37 on the first GNPS set (CI 0.27 to 2.58). The effect is small but consistent in direction.
 
 \begin{figure}
 \includegraphics[width=\columnwidth]{fig5_forward_ablation.pdf}
@@ -398,14 +399,14 @@ Retraining the single-bond model with the Na$^+$-retaining branch only lowers st
 \end{itemize}
 
 \section{Conclusions}
-TwinCut's two complementary experts and twelve fusion weights retrieve the correct structure first for 54.53\% of MassSpecGym test spectra. They transfer to external libraries, where a pre-registered test confirmed their advantage over a larger ensemble. What the forward model may consider mattered more than network capacity or more training data: two-bond cleavages added 2.2 points, and a second charge carrier for sodium helped [M+Na]$^+$ spectra modestly.
+TwinCut's two complementary experts and twelve fusion weights retrieve the correct structure first for 54.53\% of MassSpecGym test spectra. They transfer to external libraries, where a pre-registered test confirmed their advantage over a larger ensemble. On validation, using two-bond scores in stage~2 improved Hit@1 by 2.32 points over single-bond scores. A second charge carrier for sodium helped [M+Na]$^+$ spectra modestly.
 
 \begin{acknowledgement}
 [Funding and acknowledgements.] AI-based tools (large language models) were used to assist with writing code, analysis scripts and the text of this manuscript. The authors checked all code, results and text and take full responsibility for the content.
 \end{acknowledgement}
 
 \begin{suppinfo}
-Code, trained models, frozen fusion weights, pre-registrations, external query identifiers, per-band results and scripts regenerating every table and figure are available in the accompanying repository.
+The repository includes code, trained models, frozen fusion weights, pre-registrations, external query identifiers, per-band results and scripts for the main tables and figures. Exact external reruns require checksum-matched query files containing spectra and candidate lists. Public deposit of these files is pending review of the source libraries' record-level licences.
 \end{suppinfo}
 
 \bibliography{references}

@@ -47,11 +47,12 @@
   "init": 0.1,
   "max_weight_per_molecule": 5,
   "clip": 6.0,
-  "floor": "half the median list RMS (fitted on validation)",
+  "floor": "half the median nonzero list RMS (fitted on the outer training portion for cascade validation)",
   "shortlist": 32,
   "shortlist_noise_seed": 1502,
   "fold_seed": 337,
-  "folds": 3
+  "folds": 3,
+  "validation_protocol": "reuse the outer molecule split across both stages; fit stage 2 on training rows shortlisted by the corresponding stage-1 fit"
  },
  "evaluation": {
   "bootstrap_resamples": 2500,

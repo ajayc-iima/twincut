@@ -29,8 +29,8 @@ def bands(d):
 
 def cascade_hits(name, d):
     if name == "val":
-        oof = np.load(paths.data() / "scores/val_oof.npz")["final"].astype(np.float64)
-        return np.where((np.isfinite(d["forward2"]) & d["labels"]).any(1), metrics.hit1(oof, d["labels"]), 0.)
+        with np.load(paths.data() / "scores/val_oof.npz") as oof:
+            return np.where((oof["shortlist"] & d["labels"]).any(1), metrics.hit1(oof["final"], d["labels"]), 0.)
     valid = np.isfinite(d["mist_balanced"])
     _, _, _, final = fusion.apply_frozen(MODEL, d["mist_balanced"], d["mist_whiten"], d["forward1"], d["sodium"], valid,
                                          lambda top: d["forward2"])

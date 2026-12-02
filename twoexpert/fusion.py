@@ -89,12 +89,13 @@ def out_of_fold(X, mask, labels, sodium, keys):
 def shortlist(scores, k=SHORTLIST):
     """Mask of each list's k best candidates. Exact ties are broken by a fixed 1e-6 noise draw, so the choice does
     not depend on candidate order in a systematic way."""
+    if k < 0:
+        raise ValueError("k must be nonnegative")
     noise = np.random.default_rng(SHORTLIST_NOISE_SEED).random(scores.shape) * 1e-6
     order = np.argsort(-(np.where(np.isfinite(scores), scores, -np.inf) + noise), axis=1)[:, :k]
     keep = np.take_along_axis(np.isfinite(scores), order, 1)
     mask = np.zeros(scores.shape, bool)
-    rows = np.repeat(np.arange(len(scores)), k)
-    mask[rows[keep.ravel()], order.ravel()[keep.ravel()]] = True
+    np.put_along_axis(mask, order, keep, axis=1)
     return mask
 
 

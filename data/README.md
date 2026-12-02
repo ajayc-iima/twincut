@@ -18,7 +18,7 @@ Everything under `data/` is downloaded or generated, and git ignores it. Set `TW
 - GNPS: `061618ba93818509386526bad72669444d9b53bda2bf7b1e0d65f7e15bd50d5b` (5,822 queries, of which 5,162 form the primary set)
 - GNPS fresh set: `45e123fcb989b75dc19b093da65b4a6c0271f321bc5ae863e8e6a8dc59299e32` (5,653 queries, of which 5,074 form the primary set; identifiers in `reference/gnps_fresh_queries.tsv`)
 
-They will be deposited once the record-level licences of the source libraries have been checked.
+For local reproduction, place checksum-matched files at `data/queries/massbank.jsonl`, `data/queries/gnps.jsonl` and `data/queries/gnps_fresh.jsonl`. These files are present in the authoring workspace and are ignored by Git. A public checkout requires separate access to the query files. Public deposit is pending review of the source libraries' record-level licences.
 
 ### Selection rules
 
@@ -44,6 +44,8 @@ GNPS selection:
 - The fresh GNPS set uses the same export and rules with `default_rng(2614)`, and excludes every molecule of the MassBank set and of the first GNPS set. Its tests were pre-registered (`results/fresh_gnps_preregistration.json`) before any system was scored on it.
 
 ## Layout written by the pipeline
+
+For the supplemental checks, `review2_checks.py` takes the official test library arrays (`pool.npy` and `fp.npy`) through `--test-library` and the sodium-only validation scores through `--sodium-only-scores`. The test spectrum scores are read from `scores/test.npz`. `review_checks.py --two-bond-variants` can also use a retrained checkpoint in `retrain/forward_two_bond_seed1051.pt`.
 
 ```
 massspecgym/                folds, metadata, peaks, candidate sets, molecule table, fingerprints

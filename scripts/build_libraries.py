@@ -3,8 +3,8 @@
   python scripts/build_libraries.py train            # single-bond library of training targets and rivals (RDKit)
   python scripts/build_libraries.py train --two-bond # two-bond tokens for all of them (numba)
   python scripts/build_libraries.py val              # single-bond library of every validation candidate
-  python scripts/build_libraries.py val --two-bond   # two-bond tokens for the stage-1 shortlist only
-                                                     #   (needs data/scores/val_shortlist.npy, scripts/shortlist.py)
+  python scripts/build_libraries.py val --two-bond   # two-bond tokens for all fold and control shortlists
+                                                     #   (inputs written by scripts/shortlist.py)
 """
 import argparse
 import sys
@@ -17,6 +17,7 @@ from twoexpert import paths  # noqa: E402
 from twoexpert.data import split_by_name  # noqa: E402
 from twoexpert.library import BondLibrary, build_bond_library, build_pair_library, read_smiles  # noqa: E402
 from twoexpert.panels import training_molecules  # noqa: E402
+from twoexpert import fusion  # noqa: E402
 
 
 def main():
@@ -41,6 +42,10 @@ def main():
     if a.split != "train":
         s = split_by_name(a.split)
         top = np.load(paths.data() / f"scores/{a.split}_shortlist.npy")
+        if a.split == "val":
+            with np.load(paths.data() / "scores/val_fold_plan.npz") as plan:
+                for scores in plan["scores"]:
+                    top |= fusion.shortlist(scores.astype(np.float64))
         molecules = np.unique(s.pool[top])
     build_pair_library(lib, root / "pairs", molecules)
     print(a.split, "two-bond tokens for", len(lib.ids) if molecules is None else len(molecules), "molecules")

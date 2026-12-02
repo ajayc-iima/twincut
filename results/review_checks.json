@@ -9,9 +9,9 @@
   "single_bond_trained_alone_seed1051": 0.298177818768153,
   "stage1_with_rate_table_only": 0.47128115541857285,
   "stage1_with_trained_seed1051": 0.4878190979927922,
-  "two_bond_alone_in_shortlist": 0.29047472425360715,
-  "two_bond_trained_alone_in_shortlist": 0.36811300582127104,
-  "cascade_with_rate_table_only_two_bond": 0.48345787553273406
+  "two_bond_alone_in_shortlist": 0.29052434019345164,
+  "two_bond_trained_alone_in_shortlist": 0.3681113974008685,
+  "cascade_with_rate_table_only_two_bond": 0.4822268977846942
  },
  "scaling_refit_rate_table": {
   "0.125": {

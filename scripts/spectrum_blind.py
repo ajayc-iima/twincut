@@ -33,12 +33,16 @@ def main():
         whi[ix, :len(mols)] = mist.whiten(packed, p)            # p - freq = 0, leaves -<f, f>_K
     forward = np.where(valid, 0., -np.inf)                      # no peaks: every candidate scores 0
     model = json.loads((paths.MODELS / "fusion.json").read_text())
-    s1, top, f2, final = fusion.apply_frozen(model, bal, whi, forward, sodium, valid, lambda t: np.where(t, 0., -np.inf))
+    _, top, _, final = fusion.apply_frozen(model, bal, whi, forward, sodium, valid, lambda t: np.where(t, 0., -np.inf))
     h = metrics.hit1(final, y)
+    matched_top = np.isfinite(d["forward2"])
+    stage2 = model["stage2"]
+    matched, _ = fusion.features(d["mist_balanced"], d["mist_whiten"], d["forward2"], matched_top, stage2["floors"])
+    matched_scores = fusion.score(matched, matched_top, sodium, stage2["weights"])
     rec = dict(note="validation only; frozen weights; spectrum replaced by an uninformative one",
                spectrum_blind_top1=float(h.mean()), spectrum_blind_ci=metrics.bootstrap_ci(h, keys),
                random_top1=float((1 / valid.sum(1)).mean()), stage1_shortlist_recall=float((top & y).any(1).mean()),
-               cascade_top1=0.5127)
+               matched_frozen_top1=float(metrics.hit1(matched_scores, y).mean()))
     (paths.RESULTS / "spectrum_blind.json").write_text(json.dumps(rec, indent=1))
     print(json.dumps(rec, indent=1))
 

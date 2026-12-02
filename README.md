@@ -10,7 +10,7 @@ It combines two experts with 12 fitted weights:
 
 | Hit@1 | MIST (cosine) | 40-weight ensemble | This model |
 |---|---:|---:|---:|
-| MassSpecGym validation, out of fold | 38.49% | 50.52% | **51.27%** |
+| MassSpecGym validation, out of fold | 38.49% | 50.52% | **51.22%** |
 | MassSpecGym test lists (scored once, pre-registered) | 40.23% | | **54.53%** |
 | MassBank, external (2,536 spectra / 492 molecules) | 31.07% | 39.95% | **40.89%** |
 | GNPS, external (5,162 spectra / 1,777 molecules) | 34.27% | 47.44% | **50.97%** |
@@ -54,9 +54,9 @@ MIST featurisation and inference need the MIST package (github.com/coleygroup/MI
 
 Large data lives in `data/`, which git ignores. Set `TWOEXPERT_DATA` to put it elsewhere. Downloads are described in [data/README.md](data/README.md).
 
-## Regenerate the paper's tables and figures
+## Regenerate the main tables and figures
 
-If you have the score bundles (`data/scores/{val,massbank,gnps,gnps_fresh}.npz`, about 80 MB, written by the steps below), this takes a few minutes on a laptop:
+Use the score bundles in `data/scores/` and the validation fold plan written by the steps below. For an older released validation bundle, first run `shortlist.py val --released-controls`, `build_libraries.py val --two-bond`, and `score_forward.py val --two-bond --reuse-released-validation-scores` to generate the additional fold-specific scores while retaining the fixed control shortlist.
 
 ```
 python scripts/fit_fusion.py      # out-of-fold validation; refit compared with models/fusion.json
@@ -66,10 +66,13 @@ python scripts/stratify.py        # results/strata.json
 python scripts/make_figures.py    # paper/figures/
 ```
 
-## Full pipeline
+## Score the validation and external sets
+
+The trained forward checkpoints and fusion weights are included. Prepare MassSpecGym once. The training block is optional. For exact external results, use the three query files in `data/queries/` if available in your workspace, or obtain checksum-matched copies as described in [data/README.md](data/README.md). The paper's external table requires all three sets.
 
 ```
 python scripts/prepare_massspecgym.py                 # download MassSpecGym v1.5, build data/massspecgym
+# optional model retraining
 python scripts/build_libraries.py train               # fragment hypotheses of training molecules (RDKit)
 python scripts/build_libraries.py train --two-bond
 python scripts/fit_rate_table.py --out data/rate_table.npz   # optional: refit the shipped rate table
@@ -85,18 +88,19 @@ python scripts/build_libraries.py val --two-bond
 python scripts/score_forward.py val --two-bond
 python scripts/score_forward.py val --two-bond --swap # spectrum-swap control
 python scripts/fit_fusion.py
-# each external set (query format in twoexpert/spectra.py)
-python scripts/ingest_queries.py <queries.jsonl> massbank
-python scripts/score_mist.py massbank --queries <queries.jsonl>
+# repeat this scoring block with massbank, gnps, and gnps_fresh
+python scripts/ingest_queries.py data/queries/massbank.jsonl massbank
+python scripts/score_mist.py massbank --queries data/queries/massbank.jsonl
 python scripts/build_libraries.py massbank
 python scripts/score_forward.py massbank
 python scripts/shortlist.py massbank
 python scripts/build_libraries.py massbank --two-bond
 python scripts/score_forward.py massbank --two-bond
+# run after all three external sets have been scored
 python scripts/evaluate.py
 ```
 
-`evaluate.py` scores every external query and reports on the primary set. For the GNPS sets, the primary set excludes molecules in MIST's augmentation set. That needs the `primary` and `mist4m_overlap` masks, which come from the `in_mist_augmentation_set` column of `reference/*_queries.tsv`. The comparison systems in the tables (the 40-weight ensemble and the MIST seven-transform head) are not rebuilt here. Their per-spectrum outcomes are in `reference/comparison_outcomes.npz`.
+`evaluate.py` scores every external query and reports on the primary set. For the GNPS sets, the primary set excludes molecules in MIST's augmentation set. The masks come from the `in_mist_augmentation_set` column of `reference/*_queries.tsv`. The comparison systems use stored per-spectrum outcomes in `reference/comparison_outcomes.npz`. The evaluator also reports score parity when a bundle includes `final_reference`.
 
 ## Paper
 
@@ -104,9 +108,9 @@ python scripts/evaluate.py
 
 ## Reproducibility notes
 
-- Validation fusion fits are out of fold: three molecule-grouped folds, `numpy.random.default_rng(337)`.
-- L-BFGS fits are not bitwise reproducible across runs or thread counts (score drift around 1e-5). A refit moves a few dozen shortlist cells at the rank-32 boundary and changes validation Hit@1 by less than 0.01 points. `fit_fusion.py` reports both. The frozen weights in `models/fusion.json` reproduce the published external scores to 1e-6.
-- Run with the packaged models, the code reproduces the following outputs exactly: MIST similarity arrays, fragment hypotheses, two-bond tokens, the training match tables, and forward-model scores.
+- Validation uses three outer molecule-grouped folds (`numpy.random.default_rng(337)`). Each fold fits stage 1 and its scaling floors on the other two folds. That fitted stage 1 shortlists both the training and held-out rows. Stage 2 fits its weights and floors on the training shortlists that contain the target and ranks the held-out shortlists. Targets dropped by stage 1 count as misses.
+- L-BFGS can move candidates near the rank-32 boundary across runs and thread counts. `fit_fusion.py` reports control-shortlist drift and the parameter difference from the released weights. With the frozen weights, the stored external scores reproduce to 1e-6.
+- The paper's test and external results use the released frozen checkpoints and fusion weights. The fixed-shortlist validation controls use the released shortlist convention.
 
 ## Citation and licence
 

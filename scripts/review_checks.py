@@ -16,10 +16,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from twoexpert import controls, fusion, metrics, mist, model as M, paths, ratetable  # noqa: E402
 from twoexpert.data import Split  # noqa: E402
 from twoexpert.library import BondLibrary, PairLibrary  # noqa: E402
-from twoexpert.matching import pair_bundle  # noqa: E402
 from twoexpert.panels import training_panels  # noqa: E402
 from twoexpert.train import train  # noqa: E402
 from scaling import FRACTIONS, SUBSET_SEED, score_val, subset  # noqa: E402
+from score_forward import score_two_bond  # noqa: E402
+from twoexpert.validation import stage2_oof  # noqa: E402
 
 OUT = paths.RESULTS / "review_checks.json"
 
@@ -29,14 +30,45 @@ def stage1_oof(d, forward, valid):
     return metrics.hit1(fusion.out_of_fold(X.astype(np.float32), valid, d["labels"], d["sodium"], d["keys"]), d["labels"])
 
 
-def cascade_oof(d, f2, top):
+def check_two_bond_variants(d, split, lib, rt, rec):
+    with np.load(paths.data() / "scores/val_fold_plan.npz") as plan:
+        fold_ids = plan["fold_ids"]
+        shortlists = np.array([fusion.shortlist(s.astype(np.float64)) for s in plan["scores"]])
+    rows = np.arange(len(fold_ids))
+    top = shortlists[fold_ids, rows]
+    needed = shortlists.any(0)
     y = d["labels"]
     inside = (top & y).any(1)
-    X, _ = fusion.features(d["mist_balanced"], d["mist_whiten"], f2, top)
-    X = X.astype(np.float32)
-    s = np.full(top.shape, -np.inf)
-    s[inside] = fusion.out_of_fold(X[inside], top[inside], y[inside], d["sodium"][inside], d["keys"][inside])
-    return np.where(inside, metrics.hit1(s, y), 0.)
+    pairs = PairLibrary(paths.data() / "libraries/val/pairs")
+    obs = split.observations()
+    m = M.build(rt["logbase_1051"], rt["bglogit_1051"], True).eval()
+    f2 = score_two_bond(m, split, obs, lib, pairs, needed, np.full(top.shape, -np.inf, np.float32), 8192)
+    s = stage2_oof(d, fold_ids, shortlists, f2)
+    released = d["forward2_cv"]
+    rec.setdefault("rate_table_only", {}).update(
+        two_bond_alone_in_shortlist=float(np.where(inside, metrics.hit1(np.where(top, f2, -np.inf), y), 0.).mean()),
+        two_bond_trained_alone_in_shortlist=float(np.where(inside, metrics.hit1(np.where(top, released, -np.inf), y), 0.).mean()),
+        cascade_with_rate_table_only_two_bond=float(np.where(inside, metrics.hit1(s, y), 0.).mean()))
+    OUT.write_text(json.dumps(rec, indent=1))
+
+    checkpoint = paths.data() / "retrain/forward_two_bond_seed1051.pt"
+    if checkpoint.exists():
+        m = M.load(checkpoint, rt, 1051, True)
+        f2 = score_two_bond(m, split, obs, lib, pairs, needed, np.full(top.shape, -np.inf, np.float32), 8192)
+        s = stage2_oof(d, fold_ids, shortlists, f2)
+        with np.load(paths.data() / "scores/val_oof.npz") as oof:
+            h = np.where(inside, metrics.hit1(oof["final"], y), 0.)
+        hr = np.where(inside, metrics.hit1(s, y), 0.)
+        c = metrics.contrast(hr, h, d["keys"])
+        path = paths.RESULTS / "retrain_check.json"
+        report = json.loads(path.read_text())
+        report["alone_within_shortlist_top1"] = dict(
+            released=rec["rate_table_only"]["two_bond_trained_alone_in_shortlist"],
+            retrained=float(np.where(inside, metrics.hit1(np.where(top, f2, -np.inf), y), 0.).mean()))
+        report["cascade_out_of_fold_top1"] = dict(
+            released=float(h.mean()), retrained=float(hr.mean()), difference=c["diff"], ci=c["ci"],
+            difference_molecule_averaged=c["diff_macro"], ci_molecule_averaged=c["ci_macro"])
+        path.write_text(json.dumps(report, indent=1) + "\n")
 
 
 def main():
@@ -50,31 +82,23 @@ def main():
     y, keys = d["labels"], d["keys"]
     vlib = BondLibrary(paths.data() / "libraries/val/bonds")
     rt = np.load(paths.MODELS / "rate_table.npz")
-    top = np.isfinite(d["forward2"])
+    if "--two-bond-variants" in sys.argv:
+        return check_two_bond_variants(d, split, vlib, rt, rec)
 
     if "mist_alone" not in rec:
         rec["mist_alone"] = {k: float(metrics.hit1(np.where(valid, d[k], -np.inf), y).mean())
                              for k in ("mist_cosine", "mist_balanced", "mist_whiten")}
 
-    if "rate_table_only" not in rec:
+    if "single_bond_alone" not in rec.get("rate_table_only", {}):
         m1 = M.build(rt["logbase_1051"], rt["bglogit_1051"], False).eval()   # u = 0 at initialisation
         f1 = score_val(m1, split, vlib, obs)
-        m2 = M.build(rt["logbase_1051"], rt["bglogit_1051"], True).eval()    # u = v = 0
-        pl = PairLibrary(paths.data() / "libraries/val/pairs")
-        spec, col = np.nonzero(top)
-        s2 = M.score_bundle([m2], pair_bundle(spec, vlib.index(split.pool[spec, col]), split.conditions, obs, vlib, pl), vlib, pl)
-        f2 = np.full(top.shape, -np.inf, np.float32); f2[spec, col] = s2
-        inside = (top & y).any(1)
         ref1 = d["forward1_seed1051"]
-        rec["rate_table_only"] = dict(
+        rec.setdefault("rate_table_only", {}).update(
             single_bond_alone=float(metrics.hit1(np.where(valid, f1, -np.inf), y).mean()),
             single_bond_trained_alone_seed1051=float(metrics.hit1(np.where(valid, ref1, -np.inf), y).mean()),
             stage1_with_rate_table_only=float(stage1_oof(d, f1, valid).mean()),
-            stage1_with_trained_seed1051=float(stage1_oof(d, ref1, valid).mean()),
-            two_bond_alone_in_shortlist=float(np.where(inside, metrics.hit1(np.where(top, f2, -np.inf), y), 0.).mean()),
-            two_bond_trained_alone_in_shortlist=float(np.where(inside, metrics.hit1(np.where(top, d["forward2"], -np.inf), y), 0.).mean()),
-            cascade_with_rate_table_only_two_bond=float(cascade_oof(d, f2, top).mean()))
-        OUT.write_text(json.dumps(rec, indent=1))
+            stage1_with_trained_seed1051=float(stage1_oof(d, ref1, valid).mean()))
+        check_two_bond_variants(d, split, vlib, rt, rec)
 
     if "scaling_refit_rate_table" not in rec:
         tsplit = Split("train")

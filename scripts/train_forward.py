@@ -55,7 +55,11 @@ def main():
     rate_table = np.load(paths.MODELS / "rate_table.npz")
     name = f"forward_{'two' if a.two_bond else 'single'}_bond_seed{a.seed}.pt"
     a.out_dir.mkdir(parents=True, exist_ok=True)
-    init = paths.MODELS / "forward_single_bond_seed1051.pt" if a.two_bond else None
+    init = None
+    if a.two_bond:
+        init = a.out_dir / "forward_single_bond_seed1051.pt"
+        if not init.exists():
+            init = paths.MODELS / init.name
     train(bundle, BondLibrary(root / "bonds"), PairLibrary(root / "pairs") if a.two_bond else None, rate_table, a.seed,
           a.out_dir / name, two_bond=a.two_bond, init=init, device=a.device, max_steps=a.max_steps)
 

@@ -25,8 +25,9 @@ CKPT_SHA256 = "9f251d772f68315ba6fe2dc75a3b2e1ec477d3f41ffbeaf5143749157b67b177"
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("split")
-    ap.add_argument("--compact", type=Path, help="released compact feature folder (MassSpecGym folds)")
-    ap.add_argument("--queries", type=Path, help="query file (external sets)")
+    inputs = ap.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--compact", type=Path, help="released compact feature folder (MassSpecGym folds)")
+    inputs.add_argument("--queries", type=Path, help="query file (external sets)")
     ap.add_argument("--checkpoint", type=Path, default=paths.data() / "raw/mist_msg_aug.ckpt")
     ap.add_argument("--mist-src", type=Path, help="MIST source folder if the package is not installed")
     ap.add_argument("--threads", type=int, default=4)

@@ -7,5 +7,5 @@
  ],
  "random_top1": 0.03628102129544104,
  "stage1_shortlist_recall": 0.39307221164239026,
- "cascade_top1": 0.5127
+ "matched_frozen_top1": 0.5127829747628115
 }

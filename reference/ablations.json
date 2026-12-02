@@ -1,7 +1,7 @@
 {
- "note": "Validation-only (MassSpecGym) ablations of the forward expert and the fusion, copied from the experiment records with their 95% molecule-cluster bootstrap intervals. Hit@1 as fractions.",
+ "note": "Exploratory MassSpecGym validation ablations copied from the development records with 95% molecule-cluster bootstrap intervals. Cascade contrasts use shared stage-1 shortlists from the development protocol. The main tables use fold-specific shortlists. Hit@1 as fractions.",
  "attention_model": {
-  "description": "Peak-fragment cross-attention model (two-layer peak transformer, learned mass-error kernel, two-bond tokens). Rows *_top1 / *_minus_single: each model alone re-ranking the top 32 of the 20-channel stack's first stage, seed 1051 (2.3 h CPU training). in_cascade_*: the attention model in place of the two-bond model inside the two-expert cascade (out of fold).",
+  "description": "Peak-fragment cross-attention model (two-layer peak transformer, learned mass-error kernel, two-bond tokens). Standalone scores compare models on the top 32 of the 20-channel stack's first stage, seed 1051 (2.3 h CPU training). in_cascade_*: the attention model replaces the two-bond model in the development cascade.",
   "single_bond_forward": 0.3003839176718788,
   "attention_full": 0.3731518501541474,
   "attention_full_minus_single": [
@@ -65,7 +65,7 @@
   ]
  },
  "peak_weighting": {
-  "description": "Peak weights intensity^p in the two-bond stage (refit out of fold); p = 0.5 is the model",
+  "description": "Peak weights intensity^p in the two-bond stage under the development protocol; p = 0.5 is the model",
   "entropy_dynamic": [
    -0.003203973441762314,
    [

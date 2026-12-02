@@ -8,17 +8,17 @@
 |---|---:|---:|---:|---:|
 | MIST cosine (published scoring) | 38.49 | 42.54 | 43.38 | 23.32 |
 | Forward model alone (single-bond) | 30.37 | 44.52 | 34.64 | 17.11 |
-| Stage 1 (6 weights) | 48.97 | 57.79 | 55.08 | 30.03 |
-| Two-expert cascade (12 weights) | 51.27 | 62.00 | 57.91 | 30.67 |
+| Stage 1 (6 weights) | 48.99 | 57.80 | 55.10 | 30.01 |
+| Two-expert cascade (12 weights) | 51.22 | 61.98 | 57.98 | 30.27 |
 | 40-weight ensemble | 50.52 | 59.02 | 56.46 | 32.08 |
 
 | Contrast | per spectrum (95% CI) | molecule-averaged (95% CI) |
 |---|---:|---:|
-| cascade - ensemble | +0.75 (-0.54 to +2.02) | +2.97 (+2.02 to +3.95) |
-| cascade - stage 1 | +2.30 (+1.24 to +3.32) | +4.21 (+3.41 to +5.07) |
-| cascade - single-bond stage 2 | +2.20 (+1.19 to +3.15) | +4.73 (+3.95 to +5.55) |
-| 8-weight variant - cascade | +0.18 (-0.87 to +1.18) | -0.48 (-1.20 to +0.23) |
-| cascade - MIST cosine | +12.78 (+11.02 to +14.50) | +19.46 (+18.19 to +20.78) |
+| cascade - ensemble | +0.71 (-0.56 to +1.98) | +2.96 (+2.02 to +3.94) |
+| cascade - stage 1 | +2.24 (+1.19 to +3.29) | +4.19 (+3.37 to +5.02) |
+| cascade - single-bond stage 2 | +2.32 (+1.30 to +3.31) | +4.79 (+4.01 to +5.63) |
+| 8-weight variant - cascade | +0.22 (-0.84 to +1.30) | -0.52 (-1.23 to +0.19) |
+| cascade - MIST cosine | +12.73 (+10.95 to +14.53) | +19.44 (+18.20 to +20.75) |
 
 ## MassBank (external)
 

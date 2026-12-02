@@ -40,22 +40,12 @@ def system_row(h, d, top5=None):
     return r
 
 
-def head_oof(d, top, forward, inside, shared=False, channels=(0, 1, 2)):
-    """Out-of-fold stage-2 head on a fixed shortlist; misses outside the shortlist count as 0."""
-    X, _ = fusion.features(d["mist_balanced"], d["mist_whiten"], forward, top)
-    X = X[..., list(channels)].astype(np.float32)
-    ion = np.zeros_like(d["sodium"]) if shared else d["sodium"]
-    s = np.full(top.shape, -np.inf)
-    s[inside] = fusion.out_of_fold(X[inside], top[inside], d["labels"][inside], ion[inside], d["keys"][inside])
-    return np.where(inside, metrics.hit1(s, d["labels"]), 0.), s
-
-
-def validation(model, ref):
+def validation(ref):
     d = bundle("val")
     oof = np.load(paths.data() / "scores/val_oof.npz")
     y, keys = d["labels"], d["keys"]
     valid = np.isfinite(d["mist_balanced"])
-    top = np.isfinite(d["forward2"])
+    top = oof["shortlist"]
     inside = (top & y).any(1)
     final = oof["final"].astype(np.float64)
     rows = {}
@@ -64,8 +54,8 @@ def validation(model, ref):
     rows["Stage 1 (6 weights)"] = metrics.hit1(oof["stage1"].astype(np.float64), y)
     rows["Two-expert cascade (12 weights)"] = np.where(inside, metrics.hit1(final, y), 0.)
     rows["40-weight ensemble"] = ref["val_stack40"].astype(np.float64)
-    h_single, _ = head_oof(d, top, np.where(top, d["forward1_seed1051"], -np.inf), inside)
-    h_8, _ = head_oof(d, top, d["forward2"], inside, shared=True, channels=(2, 1))
+    h_single = np.where(inside, metrics.hit1(oof["single"], y), 0.)
+    h_8 = np.where(inside, metrics.hit1(oof["shared"], y), 0.)
     t5 = {"Two-expert cascade (12 weights)": np.where(inside, metrics.hitk(np.where(np.isfinite(final), final, -1e30), y, 5), 0.),
           "Stage 1 (6 weights)": metrics.hitk(np.where(valid, oof["stage1"], -1e30), y, 5)}
     out = dict(spectra=int(len(y)), molecules=int(len(np.unique(keys))), shortlist_recall=float(inside.mean()),
@@ -92,7 +82,6 @@ def external(name, model, model8, ref):
         return d["forward2"]
     s1, top, f2, final = fusion.apply_frozen(model, d["mist_balanced"], d["mist_whiten"], d["forward1"], sodium, valid,
                                              stored_forward2)
-    parity = float(np.abs(np.where(top, final, 0.) - np.where(top, d["final_reference"], 0.)).max())
     # 8-weight variant: same shortlist, stage 2 = two-bond score + whiten standardised within the 32, shared weights
     w, _ = fusion.standardise(d["mist_whiten"], top, model8["stage2"]["floor"])
     s8 = np.where(top, model8["stage2"]["weights"][0] * np.where(top, f2, 0.) + model8["stage2"]["weights"][1] * w, -np.inf)
@@ -106,14 +95,18 @@ def external(name, model, model8, ref):
     # Every query is scored; results are reported on the pre-registered primary set (GNPS: molecules in MIST's
     # 4M augmentation set removed before scoring). Subsetting happens only here, after scoring.
     p = d["primary"]
-    parity_hits = bool(np.array_equal(metrics.hit1(final, y), metrics.hit1(d["final_reference"].astype(np.float64), y)))
+    parity = {}
+    if "final_reference" in d:
+        reference = d["final_reference"].astype(np.float64)
+        parity["parity_with_frozen_scores"] = float(np.abs(final[top] - reference[top]).max())
+        parity["hits_identical_to_frozen_scores"] = bool(np.array_equal(metrics.hit1(final, y), metrics.hit1(reference, y)))
     rows = {k: v[p] for k, v in rows.items()}
     t5 = {k: v[p] for k, v in t5.items()}
     d = {k: (v[p] if k in ("labels", "keys", "sodium", "mist4m_overlap") else v) for k, v in d.items()}
     y, keys, sodium = d["labels"], d["keys"], d["sodium"]
     top = top[p]
-    out = dict(scored_queries=int(len(p)), hits_identical_to_frozen_scores=parity_hits,spectra=int(len(y)), molecules=int(len(np.unique(keys))), sodiated_spectra=int(sodium.sum()),
-               shortlist_recall=float((top & y).any(1).mean()), parity_with_frozen_scores=parity,
+    out = dict(scored_queries=int(len(p)), spectra=int(len(y)), molecules=int(len(np.unique(keys))), sodiated_spectra=int(sodium.sum()),
+               shortlist_recall=float((top & y).any(1).mean()), **parity,
                systems={k: system_row(v, d, t5.get(k)) for k, v in rows.items()})
     main = rows["Two-expert cascade (12 weights)"]
     out["contrasts"] = {k: metrics.contrast(main, rows[b], keys) for k, b in (
@@ -175,12 +168,10 @@ def markdown(t):
 
 
 def main():
-    import torch
-    torch.set_num_threads(4)
     model = json.loads((paths.MODELS / "fusion.json").read_text())
     model8 = json.loads((paths.MODELS / "fusion_8weight_ablation.json").read_text())
     ref = dict(np.load(paths.REFERENCE / "comparison_outcomes.npz"))
-    t = dict(validation=validation(model, ref), external={})
+    t = dict(validation=validation(ref), external={})
     per_set = {}
     for name in EXTERNAL:
         t["external"][name], rows, keys = external(name, model, model8, ref)
