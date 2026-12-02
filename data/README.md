@@ -18,7 +18,33 @@ Everything under `data/` is downloaded or generated, and git ignores it. Set `TW
 - GNPS: `061618ba93818509386526bad72669444d9b53bda2bf7b1e0d65f7e15bd50d5b` (5,822 queries, of which 5,162 form the primary set)
 - GNPS fresh set: `45e123fcb989b75dc19b093da65b4a6c0271f321bc5ae863e8e6a8dc59299e32` (5,653 queries, of which 5,074 form the primary set; identifiers in `reference/gnps_fresh_queries.tsv`)
 
-For local reproduction, place checksum-matched files at `data/queries/massbank.jsonl`, `data/queries/gnps.jsonl` and `data/queries/gnps_fresh.jsonl`. These files are present in the authoring workspace and are ignored by Git. A public checkout requires separate access to the query files. Public deposit is pending review of the source libraries' record-level licences.
+For local reproduction, place checksum-matched files at `data/queries/massbank.jsonl`, `data/queries/gnps.jsonl` and `data/queries/gnps_fresh.jsonl`. These files are present in the authoring workspace and are ignored by Git. Public deposit of the spectra is pending review of the source libraries' record-level licences.
+
+### Candidate lists and rebuilding the query files
+
+The candidate lists are deposited without spectra in `reference/candidates/`. Checksums are in `reference/candidates/SHA256SUMS`.
+
+- `<set>.molecules.tsv.gz` has one row per candidate molecule: `mol`, `smiles`, and `pubchem_cid` for the GNPS sets. Molecules are numbered in order of first appearance, as `ingest_queries.py` numbers them.
+- `<set>.lists.tsv.gz` has one row per query: `identifier`, `target_position`, and `molecules` (the list in scored order).
+
+MassBank decoys are MassSpecGym pool molecules, so they have no CID column. The candidate lists of the MassBank-with-PubChem-decoys secondary set are not in this workspace and are not deposited.
+
+To rebuild a query file, take precursor m/z, m/z values and intensities for each listed record (MassBank accession or GNPS CCMSLIB id) and write them as JSON lines with `identifier`, `precursor_mz`, `mzs` and `intensities`. Then run:
+
+```
+python scripts/external_lists.py assemble massbank spectra.jsonl data/queries/massbank.jsonl
+python scripts/external_lists.py digest data/queries/massbank.jsonl
+```
+
+The digest covers exactly the fields the pipeline reads. A rebuilt file reproduces the paper's external results if its digest matches:
+
+- MassBank: `42e2f7ed28019a56b96c25f72f8c0c424bb921312acd5fdeae1964c429846ea0`
+- GNPS: `448bcbb660c60b029c075cfad2d77f68ad5e9c5112c06e363a4c7b2953b2db32`
+- GNPS fresh set: `11fff1af4e2885f709017de56593c31eace10b0c116538abd1d0dd1d2f296800`
+
+The authors' query files have these digests, and reassembling them from the deposited lists reproduces the digests exactly.
+
+Rebuilt on Linux, the MassBank and GNPS pipelines (ingest, libraries, scoring, frozen cascade) reproduce the published Hit@1 to every digit, per spectrum and per molecule. On MassBank the per-spectrum hits were also checked one by one and are identical. Single-bond scores differ by up to 9e-4 across platforms because the network's basis is rounded to float16. On GNPS this moves two shortlist cells in one list, which affects no target.
 
 ### Selection rules
 

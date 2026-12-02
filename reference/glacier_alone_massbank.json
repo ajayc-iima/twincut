@@ -1,0 +1,34 @@
+{
+  "note": "GLACIER alone over full lists on blind v1 (baseline B), with paired differences against the full system and the",
+  "convention": "tie-credited",
+  "glacier_alone": {
+    "top1": 0.31190851735015773,
+    "top5": 0.5495070977917981,
+    "top20": 0.7229942928115333,
+    "top1_95": [
+      0.2734956136640223,
+      0.3505635071678962
+    ]
+  },
+  "full_minus_glacier": {
+    "diff": 0.0946372239747634,
+    "ci": [
+      0.04935133125832851,
+      0.1418325916250509
+    ]
+  },
+  "prior_free_minus_glacier": {
+    "diff": 0.09108832807570978,
+    "ci": [
+      0.04840900599612168,
+      0.13465502411549957
+    ]
+  },
+  "glacier_minus_mist": {
+    "diff": 0.001239034362062754,
+    "ci": [
+      -0.045116991890758754,
+      0.0463145458488339
+    ]
+  }
+}

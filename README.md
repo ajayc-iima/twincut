@@ -18,7 +18,15 @@ It combines two experts with 12 fitted weights:
 
 On the fresh set, the cascade beat the ensemble by 2.01 points per molecule (95% CI 0.87 to 3.17) and on [M+Na]+ spectra by 2.58 (CI 0.72 to 4.55), as pre-registered ([results/fresh_gnps.json](results/fresh_gnps.json)).
 
-All tables are in [results/tables.md](results/tables.md). The controls are in [results/controls.json](results/controls.json), the size and list-length strata in [results/strata.json](results/strata.json), the test-fold score in [results/test_fold.json](results/test_fold.json), and the retrain check in [results/retrain_check.json](results/retrain_check.json). Pre-registrations are in `results/*_preregistration.json`.
+All tables are in [results/tables.md](results/tables.md). The controls are in [results/controls.json](results/controls.json), the size and list-length strata in [results/strata.json](results/strata.json), the test-fold score in [results/test_fold.json](results/test_fold.json), and the retrain check in [results/retrain_check.json](results/retrain_check.json).
+
+Further artifacts:
+
+- **Pre-registrations.** [results/PREREGISTRATIONS.md](results/PREREGISTRATIONS.md) lists every pre-registration with the git commits that timestamp it and its result. The first two external looks ran in the development repository; verbatim copies are in `results/external_looks/`.
+- **External candidate lists.** `reference/candidates/` holds the external candidate lists without spectra (SMILES in scored order, with PubChem CIDs for GNPS). `scripts/external_lists.py` exports them, digests a query file, and reassembles query files from public spectra. The digests are in [data/README.md](data/README.md).
+- **Training seeds.** Four further two-bond training seeds are in `models/seeds/`, with results in [results/seed_robustness.json](results/seed_robustness.json) (`scripts/score_seed_variants.py`, then `scripts/seed_robustness.py`). These were run on a GPU cluster.
+- **Independent baseline.** [reference/glacier_alone_massbank.json](reference/glacier_alone_massbank.json) is GLACIER alone over the MassBank lists (development repository, commit `82f6569`).
+- **The 40-weight ensemble.** Its channels are implemented in the development repository (`ajayc-iima/massspecgym-fragment-reranking`) and are not part of this code. Only their per-spectrum outcomes ship here.
 
 ## Layout
 
@@ -36,8 +44,8 @@ twoexpert/          package
   metrics.py, controls.py
 scripts/            one script per pipeline step (below)
 configs/            pipeline.json: every fixed constant in one place
-models/             trained forward models, rate table, frozen fusion weights
-reference/          external query identifiers, comparison outcomes, ablation results
+models/             trained forward models, rate table, frozen fusion weights, extra two-bond seeds (seeds/)
+reference/          external query identifiers and candidate lists, comparison outcomes, ablation results
 results/            generated tables and controls
 paper/              manuscript and figures
 tests/              unit tests (no data needed)
@@ -50,7 +58,7 @@ conda env create -f environment.yml
 conda activate twoexpert
 ```
 
-MIST featurisation and inference need the MIST package (github.com/coleygroup/MIST, commit 48e339b). Install it with `pip install -e` from a clone, or pass `--mist-src` to `scripts/score_mist.py`. A GPU is optional: training the forward models takes about 25 minutes per single-bond seed and an hour for the two-bond model on four CPU cores.
+MIST featurisation and inference need the MIST package (github.com/coleygroup/MIST, commit 48e339b). Install it with `pip install -e` from a clone, or pass `--mist-src` to `scripts/score_mist.py`. A GPU is optional: training the forward models takes about 25 minutes per single-bond seed and an hour for the two-bond model on four CPU cores, and about two minutes for the two-bond model on one GPU slice. RDKit has no Windows ARM64 wheel. On such machines, use an x64 Python 3.12 environment (for example `pip install rdkit==2026.9.2 numpy==2.5.3 "scipy==1.16.*" "numba==0.68.*" "torch==2.14.*"`) for the steps that need RDKit: `ingest_queries.py`, `build_libraries.py`, `prepare_massspecgym.py` and MIST featurisation.
 
 Large data lives in `data/`, which git ignores. Set `TWOEXPERT_DATA` to put it elsewhere. Downloads are described in [data/README.md](data/README.md).
 

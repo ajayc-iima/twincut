@@ -1,0 +1,57 @@
+{
+ "all_validation_refits": {
+  "S3": {
+   "channels": [
+    "mist_v2_balanced",
+    "graph_cut_gnn12 (raw, T2)"
+   ],
+   "weights": [
+    [
+     1.318336009979248,
+     1.9085423946380615
+    ],
+    [
+     0.7531715631484985,
+     1.7379505634307861
+    ]
+   ]
+  },
+  "S4": {
+   "channels": [
+    "mist_v2_balanced",
+    "whiten",
+    "graph_cut_gnn12 (raw, T2)"
+   ],
+   "weights": [
+    [
+     1.0997745990753174,
+     0.3562169075012207,
+     1.9344044923782349
+    ],
+    [
+     0.6599661707878113,
+     0.18819522857666016,
+     1.742444634437561
+    ]
+   ]
+  }
+ },
+ "floors_note": "channel floors: results of prior_free stage1.json (frozen)",
+ "written": "from validation only, before any external score",
+ "chosen": "S_star",
+ "oof_top1": 0.5126736021754422,
+ "external_pool": "S6-T2 (Phase 4b rule: the higher of S6-T0 and S6-T2 on validation)",
+ "definition": "S4-T2 top 32 -> balanced + whiten (normalised over the 32 cells) + raw GNN12-2b head (12 weights)",
+ "floors_top32_heads": {
+  "S_star": [
+   19.98980618859617,
+   0.0480221356753764,
+   null
+  ],
+  "S4_prime": [
+   19.98980618859617,
+   0.0480221356753764,
+   null
+  ]
+ }
+}

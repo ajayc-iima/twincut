@@ -1,0 +1,4 @@
+# Files whose SHA-256 digests are published (results/PREREGISTRATIONS.md, reference/candidates/SHA256SUMS)
+# keep their exact bytes on every platform: no line-ending conversion on checkout.
+results/external_looks/** -text
+reference/candidates/** -text

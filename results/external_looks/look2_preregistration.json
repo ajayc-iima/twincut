@@ -1,0 +1,88 @@
+{
+ "written": "2026-11-29 ~22:05 IST, before any external score of S-min",
+ "approval": "owner, 2026-11-29 21:29 IST (project thread, relayed by the coordinator): \"yes. but check first\" -- ONE external look scoring only S-min on MassBank and GNPS. Second external look of the DL work (the first: results/dl_external_look.json, 2026-11-28 23:06 IST)",
+ "system": {
+  "name": "S-min",
+  "freeze": "results/dl_simple_freeze_smin.json",
+  "freeze_sha256": "8142af66243c20bf7eb47a26602f627881b6f3f13cc87409d4e6c9a02bde0515",
+  "head_weights": [
+   2.5639395713806152,
+   0.7670382261276245
+  ],
+  "whiten_floor": 0.0480221356753764,
+  "scoring": "loads the saved weights; no refit (refits drift with the torch thread count, results/dl_external_parity_diag.json)"
+ },
+ "checks": {
+  "A1_freeze": "results/dl_simple_freeze_smin.json: 2 head weights fitted once on all validation (identical to the earlier all-validation fit), S4-T2 stage weights and code sha256 recorded",
+  "A2_oof": "OOF 51.4548% reproduced exactly (oof_reproduces_51_45 = true)",
+  "A3_inputs": {
+   "note": "S-min reads only files the S* external look already used, all unchanged since before that look; it reads no new input. Populations as in the S* look: MassBank ALL 2,536 spectra / 492 molecules -- the S* look did NOT exclude MassBank's MIST-4M overlap (107 molecules / 379 spectra, results/overlap_audit_2026-11-27.json) -- and GNPS primary 5,162 spectra with the 213 MIST-4M overlap molecules excluded. The '107 MassBank' exclusion is therefore a descriptive secondary, so S-min - S* stays paired on exactly the S* look's spectra",
+   "files": {
+    "v1": {
+     "dl_external/v1/gnn12_2b_top32.npy": {
+      "sha256": "0e46849d1a540931d854e928cbbe9f3fb9de3ea5c8754d0048f924179a9ea0c6",
+      "modified": "2026-11-28 22:11:51",
+      "before_first_look": true
+     },
+     "dl_external/v1/top32_cols.npy": {
+      "sha256": "7543fab9411843d3186d5966e69725f628e793a04d0fe01262b95913b11adfb4",
+      "modified": "2026-11-28 22:10:58",
+      "before_first_look": true
+     },
+     "e1_controls/blind/ch_matched/round3/paper/whiten.npy": {
+      "sha256": "58f0c4e15550c32f57efb03394379f8dbac512e0d43df53be00b3828b471f4b1",
+      "modified": "2026-11-27 17:08:52",
+      "before_first_look": true
+     },
+     "dl_external/v1/Sstar.npy": {
+      "sha256": "499cd2283fdc7ad1496792313e0c3ec7306c09c8356a2195f9225aef739f9f23",
+      "modified": "2026-11-28 22:11:51",
+      "before_first_look": true
+     }
+    },
+    "v2": {
+     "dl_external/v2/gnn12_2b_top32.npy": {
+      "sha256": "ef857251c1fe4d22beec23a43cd75d0155fcb15d35d7c9503dacdc0ff0d25dae",
+      "modified": "2026-11-28 22:21:11",
+      "before_first_look": true
+     },
+     "dl_external/v2/top32_cols.npy": {
+      "sha256": "54d4420b6c21471789c304944643a5ef3035cc332d51f23e8f1ff38e56ed865a",
+      "modified": "2026-11-28 22:18:01",
+      "before_first_look": true
+     },
+     "replays/v2/round3/paper/whiten.npy": {
+      "sha256": "33f89c0245c4fa699cd485c4a9e9928864c2d7963c4d2e41b5c275b53747b713",
+      "modified": "2026-11-27 20:13:09",
+      "before_first_look": true
+     },
+     "dl_external/v2/Sstar.npy": {
+      "sha256": "dc219bf9b591dccbee4f94634fbefb0305d99f44e272eb44ff48dec7bb8778cc",
+      "modified": "2026-11-28 22:21:11",
+      "before_first_look": true
+     }
+    }
+   }
+  },
+  "A4_order": "S-min head exactly invariant to candidate order (3 permutations, Hit@1/Hit@5/MRR deltas 0): results/dl_gemini_perm.json, results/dl_gemini_checks.json",
+  "A5_swap": "results/dl_smin_swap_validation.json: matched 51.43% -> full swap (GNN12-2b peaks and MIST posterior both from a same-adduct, nearest-precursor, different-molecule donor; shortlist fixed) 13.65% (change CI -40.87 to -34.86); GNN12-2b-only swap 29.59; whiten-only swap 45.17; null peaks (whiten alone) 36.94; chance within the top 32 5.08%. The residual above chance comes from the shortlist, built from the matched spectrum",
+  "A6_no_blind": "every fitted number (S4-T2 6 weights, S-min 2 weights, whiten floor) comes from validation only; the external inputs were built label-free before the first look (work/dl_external/<v>/manifest.json labels_read = false); S-min was selected on validation (results/dl_simpler_validation.json)"
+ },
+ "sets": {
+  "MassBank": "blind v1, all 2,536 spectra / 492 molecules (as the S* look)",
+  "GNPS": "blind v2 primary, 5,162 spectra / 1,777 molecules (213 MIST-4M molecules excluded, as the S* look)"
+ },
+ "primary": {
+  "contrast": "S-min - S*, pooled MassBank + GNPS, molecule-averaged tie-credited Hit@1 (clusters = InChIKey-14 across both sets)",
+  "test": "non-inferiority, margin 1.0 pt: S-min is non-inferior if the paired molecule-cluster bootstrap 95% CI lower bound (graph_cut_likelihood.interval, macro=True, 2,500 draws, rng 1051) is > -1.0 pt"
+ },
+ "secondary_descriptive": [
+  "per-spectrum (micro) S-min - S* pooled and per set, with CIs",
+  "molecule-averaged per set",
+  "[M+H]+ / [M+Na]+",
+  "top-5",
+  "MassBank excluding the 107 MIST-4M overlap molecules"
+ ],
+ "decision": "if non-inferior: S-min becomes the headline simple model (the owner's rule keeps the simplest close model); otherwise S* stays",
+ "run_once": "dl_external_look2.py refuses to run if results/dl_external_look2.json exists"
+}

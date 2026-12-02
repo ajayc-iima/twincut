@@ -1,0 +1,6 @@
+{
+  "written": "2026-11-28 23:07 IST, before any blind-set score of these systems",
+  "amends": "results/dl_external_look_preregistration.json (not edited)",
+  "change": "timing: the project owner asked in the project thread at 23:06 IST to run the external look now (\"do it now.\"), instead of waiting for FragAttn's final validation gates. The look therefore scores S*, S6-T2 and MIST7 only. FragAttn is not in this look; if it later passes its gates, scoring it externally would be a separate, additional look, logged as such",
+  "unchanged": "systems S*, S6-T2, MIST7; sets; the primary non-inferiority test (CI lower bound of S* - S6-T2 above -1.0 on both sets) and all secondary reporting"
+}

@@ -1,0 +1,19 @@
+{
+  "written": "2026-11-28 ~19:15 IST, before any blind-set score of these systems; approved by the project owner in the project thread at 19:04 IST (\"yupp go ahead with yes\")",
+  "systems": {
+    "simple": "the simple model chosen by the frozen rule in results/dl_simple_freeze.json (S3 or S4 with the raw GNN12 channel T2; S* only if its two-bond rule passed, amendment 1); weights = its all-validation refit stored there",
+    "S6_T2": "the 20 prior-free stage-1 channels with the raw GNN12 channel (T2), prior-free recipe (lambda 1e-3), refitted on all validation",
+    "MIST7": "MIST's seven-transform head (mist_v2 cosine / likelihood / balanced, whiten, whiten_cos, soft_jaccard, binary_tanimoto), same recipe, refitted on all validation",
+    "FragAttn": "only if it passes all its validation gates (primary and secondary), entered raw in the T2 pool (amendment 5)",
+    "features": "the frozen prior-free floors (results of prior_free stage1.json) for every normalised channel; raw GNN12 3-seed mean for T2; stage 1 only (no GLACIER stage in any system, so the comparison is like for like)"
+  },
+  "sets": {
+    "MassBank": "blind v1, all 2,536 spectra / 492 molecules, frozen candidate lists (work/e1_controls/blind/ch_matched, the replayed frozen channel arrays)",
+    "GNPS": "blind v2 primary set, 5,162 spectra (MIST-4M molecules excluded as pre-registered for v2), frozen PubChem candidate lists (work/replays/v2)"
+  },
+  "primary": "simple - S6_T2 on each set: tie-credited Hit@1, paired molecule-cluster bootstrap 95% CI (graph_cut_likelihood.interval). Non-inferiority holds if the CI lower bound is above -1.0 pt on BOTH sets; if it holds, the simple model becomes the capstone headline",
+  "secondary": "superiority (CI lower bound above 0) on each set; pooled MassBank + GNPS contrast; per adduct; top-5; simple - MIST7; S6_T2 - MIST7; FragAttn contrasts if it is included. All reported whatever the result",
+  "once": "each set is scored once for these systems; the look is logged in PROJECT_STATE's look ledger in the same session; no Table 3 and no MassSpecGym test split",
+  "timing": "after the validation decisions are frozen: tonight right after S* if FragAttn seed 1 fails; otherwise after FragAttn seeds 2-3 and its final gate",
+  "source": "coordinator relay of 2026-11-28 13:34Z (19:04 IST), citing the project owner's approval"
+}
