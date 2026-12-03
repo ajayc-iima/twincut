@@ -1,0 +1,212 @@
+TWINCUT · PRESENTATION SCRIPT
+AI and Deep Learning Methods · Capstone project · Plaksha University
+
+1,173 words, about 7:49 at a steady 150 words a minute.
+[0:00] = when that slide should come up. Read the plain text aloud;
+anything in [square brackets] is a cue or a placeholder, not speech.
+If several of you present, hand over at a section line.
+The same words are in the deck's speaker notes.
+
+========================================================================
+1 · INTRODUCTION · input and output                           about 0:34
+========================================================================
+
+[0:00]  SLIDE 1 · TwinCut
+Hello, we are [team member names]. Our project, TwinCut, finds the
+structure of a molecule from its tandem mass spectrum.
+
+[0:08]  SLIDE 2 · Spectrum in, ranked candidate structures out
+Here is the task. The input is one tandem mass spectrum: the masses and
+intensities of the fragments, plus the precursor mass and the ion type.
+The candidates are up to 256 structures with the same formula, so mass
+alone cannot separate them. The output is a score for every candidate,
+and we rank by it. The metric is Hit-at-1: is the correct structure
+ranked first?
+
+========================================================================
+2 · DATASET                                                   about 0:37
+========================================================================
+
+[0:34]  SLIDE 3 · 231,104 labelled spectra, split by molecule
+Our data is MassSpecGym: 231 thousand labelled spectra, split by
+molecule, so no molecule appears in two folds. We also test on three
+external libraries that we never trained or tuned on. The baseline,
+MIST, adds simulated spectra of four million molecules to its training
+data; our network has no pretraining. Two observations shaped our
+method. First, the list order leaks the answer: PubChem’s default order,
+with no spectrum at all, scores 50 percent, so we never use it. Second,
+sodium adducts are 14 percent of the spectra and the hardest case.
+
+========================================================================
+3 · BASELINE · MIST                                           about 1:28
+========================================================================
+
+[1:11]  SLIDE 4 · MIST, a formula transformer for fingerprints
+Our baseline is the closest state of the art, MIST, the best published
+model on this benchmark, at 40.3 percent test Hit-at-1. MIST is a
+formula transformer. It takes the ten most intense peaks plus the
+precursor, labels each with a chemical subformula, and embeds these
+eleven tokens in 1,024 dimensions. Four transformer layers attend over
+the peaks, with pairwise formula differences inside the attention, so a
+fragment can be related to the neutral loss that produced it. The final
+state of the precursor token, h, is decoded coarse to fine: 256
+fingerprint bits first, then four doublings up to 4,096, each step gated
+by h. The output, p, is a probability for every bit of a Morgan
+fingerprint. We keep its 72 million parameters frozen.
+
+[2:02]  SLIDE 5 · Trained on fingerprints, ranked by cosine
+MIST is trained to reproduce the true fingerprint, y. The loss has three
+terms: the cosine distance between p and y; 0.1 times a soft Tanimoto
+distance; and 0.4 times the cosine distances of the coarse predictions,
+each against y folded to that width. To retrieve, it ranks the
+candidates by the cosine between p and their fingerprints. Two things
+are missing. Bits that every candidate shares still count, although they
+cannot tell the candidates apart. And a fingerprint says nothing about
+how a molecule breaks, which is exactly what the spectrum measures.
+
+========================================================================
+4 · INNOVATIONS · intuition, four changes, results            about 5:10
+========================================================================
+
+[2:39]  SLIDE 6 · Isomers share bits, but break differently
+Our intuition: isomers share most fingerprint bits, but they break into
+different fragments, and the spectrum records those fragments. So we
+keep MIST frozen in the top branch and add a forward expert below it: a
+graph network that predicts how each candidate breaks and scores it
+against the peaks. Stage 1 fuses three scores over the full list. Stage
+2 re-ranks the top 32 using two-bond cuts. Everything in orange is ours;
+blue is reused and frozen.
+
+[3:10]  SLIDE 7 · Change 1 · Score each candidate relative to its list
+Change one scores MIST’s output against the list. Cosine also counts
+bits that every candidate shares. Our balanced similarity weights each
+bit by how surprising it is in this list: the logit of MIST’s
+probability minus the logit of the bit’s frequency in the list. On its
+own it beats cosine on validation, 39.7 against 38.5 percent, and a
+second, whitened similarity complements it in the fusion.
+
+[3:37]  SLIDE 8 · Change 2 · One encoder layer, with its residual path
+Change two is the forward expert, a graph neural network over each
+candidate. Atoms are embedded from eight categorical features, and bonds
+from sixteen types. In each GINE layer, an atom sums ReLU of its
+neighbours’ states plus the bond embeddings, adds its own state and
+passes through an MLP, with a residual path and LayerNorm. We stack four
+layers of width 96.
+
+[4:02]  SLIDE 9 · Change 2 · Cleavage rates in, one candidate score out
+For every possible cut, an MLP turns the kept atom, the lost atom and
+the kind of cut into an eight-dimensional basis. Its dot product with an
+embedding of ion type, instrument and collision energy, plus a learned
+base rate, gives the log rate of that cut. A softmax over the allowed
+cuts gives fragment probabilities. Peaks are matched with Gaussian
+kernels, and the score is an intensity-weighted log-likelihood ratio
+against a learned background.
+
+[4:32]  SLIDE 10 · Change 3 · Many fragments need two bonds to break
+Change three gives TwinCut its name. In our example, the base peak at
+m over z 136.05 needs two bonds of the same ring to break. A single cut
+inside a ring releases nothing, so a single-bond model cannot explain
+the strongest peak. We add two-cut hypotheses: ring openings and the
+middle pieces of chains. With the shortlist fixed, this adds 2.3 points
+of Hit-at-1, and all five training seeds gain.
+
+[5:00]  SLIDE 11 · Change 4 · Listwise losses over same-formula isomers
+Change four is the objective. MIST learns to reproduce a fingerprint;
+our model learns to rank. In each panel, the true structure competes
+with its same-formula isomers on the same spectrum, under a softmax, so
+the only way to win is to use the fragment peaks. The 12 fusion weights
+are trained with the same listwise loss. A two-bond model trains in
+about two minutes on one GPU slice.
+
+[5:28]  SLIDE 12 · Results · 54.5% Hit@1, scored once
+Now the results. Scored once, under a pre-registered protocol, TwinCut
+reaches 54.5 percent Hit-at-1 on the official test lists, against 40.3
+for MIST and 50 for the spectrum-free list order. Earlier versions of
+our system had been scored on these lists, so our main evidence comes
+from new libraries.
+
+[5:47]  SLIDE 13 · Results · Chemistry helped; extra capacity did not
+Which changes mattered? Two-bond cuts gave the largest gain. Per-bond
+rates beat a fixed rate table by about five points for the forward model
+alone, and a second charge carrier helps sodium adducts. A bigger
+attention model and twice the data barely helped: chemistry mattered
+more than capacity.
+
+[6:06]  SLIDE 14 · Results · Take the spectrum away and the model collapses
+Does the model really read the spectrum? Give MIST the spectrum of
+another molecule and accuracy drops to 42 percent; do the same to the
+forward model and it drops to 36. Swap both and it falls to 7.9, and an
+uninformative spectrum gives 4.3, close to chance. Shuffling the
+candidate order changes nothing.
+
+[6:28]  SLIDE 15 · Results · Best on every set it was never tuned on
+Next, three libraries it never saw: MassBank, GNPS, and a fresh GNPS set
+built after everything was frozen. TwinCut scores highest on all three.
+On the fresh set it beats our earlier 40-weight ensemble by 2.0 points
+per molecule, a significant gain. On MassBank, the gain over that
+ensemble is not significant.
+
+[6:49]  SLIDE 16 · Failure analysis · Where it still fails, and the next step
+Where does it still fail? On validation, 51 percent of spectra get the
+right structure first, 32 percent have it in the shortlist but not
+first, and 17 percent lose it in stage 1. So most errors happen in the
+final re-ranking. Sodium adducts stay hard, and fragments that need
+rearrangements or three or more cuts are not modelled yet. That is our
+next step.
+
+[7:15]  SLIDE 17 · What we built, and what we reused
+To sum up what we built: per-bond cleavage rates from a GNN, two-bond
+hypotheses, list-relative scoring of MIST, a 12-weight two-stage fusion,
+a careful evaluation protocol and three external test sets. We reuse
+MIST frozen and train only about 0.2 million parameters per forward
+model.
+
+[7:33]  SLIDE 18 · Conclusion · Thank you
+In short, a small graph network with chemistry-shaped fragment
+hypotheses, fused with a frozen transformer, beats the best published
+model and transfers to new libraries. Thank you. Our code and paper are
+on GitHub, and we look forward to your questions.
+
+========================================================================
+END OF THE VIDEO  [7:49]
+========================================================================
+
+IF ASKED IN THE LIVE Q&A (not part of the video)
+
+Backup slide 19, experimental protocol: nested outer folds, fractional
+tie credit, molecule-level bootstrap, pre-registration.
+
+Q: Why keep MIST frozen?
+A: It is the strongest published model. Freezing it keeps the comparison
+   fair and keeps our trained part small: we only rescore its output.
+
+Q: Could the gain come from leakage?
+A: Folds are split by molecule, both fusion stages are fitted with
+   nested outer folds, the test lists were scored once under a
+   pre-registration, and the fresh GNPS set was built and pre-registered
+   after everything was frozen. Backup slide 19 lists these guards.
+
+Q: Why does the list order alone score 50 percent?
+A: It is a property of the candidate lists, not of the spectra. We never
+   use the order, and shuffling every list with three seeds changed no
+   metric on any data set.
+
+Q: How do you handle ties?
+A: MassSpecGym lists put the true candidate first, so breaking ties by
+   position gives free wins. Tied candidates share the credit.
+
+Q: Why are sodium adducts hard?
+A: On the fresh GNPS set TwinCut gets 26.3 percent on [M+Na]+ against
+   59.4 on [M+H]+. The second charge carrier helps, +1.85 points per
+   molecule on validation, but sodium chemistry needs more than two
+   carriers.
+
+Q: Would a bigger network help?
+A: Not in our tests. A 280-thousand-parameter attention model added 0.46
+   points, not significant, and twice the training molecules added about
+   0.4. The limit is the hypothesis set and MIST.
+
+Q: What does training cost?
+A: A two-bond model trains in about 2 minutes on one GPU slice, or 68
+   minutes on 7 CPU threads. The 12 fusion weights are fitted by L-BFGS
+   on out-of-fold validation scores.
