@@ -1,0 +1,22 @@
+{
+ "title": "GLACIER in TwinCut's stage-2 slot on MassBank and fresh GNPS (referee report of 9 December 2026, M1)",
+ "written": "2026-12-09, before any GLACIER prediction for these external shortlists was made; the commit time is the record",
+ "status": "Exploratory and descriptive. A further look at MassBank and at the confirmatory fresh GNPS cohort, whose registered H1-H3 results are already known. It changes no model, no fusion weight of TwinCut and no registered result.",
+ "cohorts": ["MassBank (all 2,536 spectra)", "fresh GNPS (primary set, 5,074 spectra)"],
+ "lists": "TwinCut's frozen stage-1 shortlists (the cells with a stored two-cut score; scripts/glacier_external_lists.py). Every system below reranks exactly these finalists; a target outside them gets zero credit.",
+ "glacier": {
+  "checkpoint": "msms-models checkpoints/glacier/msg_ce_completed.ckpt (the checkpoint used for the validation comparison)",
+  "scoring": "glacier_channel.py as on validation: 1 - sparse entropy distance between the predicted top-100 bins and the measured spectrum; recorded collision energy used as given; for spectra without a recorded energy the mean similarity over 20, 40 and 60",
+  "hardware": "laptop CPU (Windows, x64 emulation), because the project's GPU allocation is spent; inference code unchanged apart from a Windows import shim and the torch thread count"
+ },
+ "systems": {
+  "TwinCut": "frozen cascade (stage 2 = MIST balanced + MIST whitened + two-cut score)",
+  "MIST + GLACIER": "stage 2 = MIST balanced + MIST whitened + GLACIER similarity standardised within the shortlist, with separate GLACIER weights for spectra with and without a recorded energy (as in scripts/validation_extensions.py)",
+  "MIST + two-cut + GLACIER": "TwinCut's stage-2 channels plus the GLACIER channel as above",
+  "MIST + single-cut": "stage 2 with the three-seed single-cut score (results/revision_checks.json)",
+  "GLACIER alone": "GLACIER similarity on the shortlist"
+ },
+ "fitting": "The stage-2 weights of every fused system are fitted once on all MassSpecGym validation spectra whose stored out-of-fold stage-1 shortlist retains the target, from the stored validation GLACIER scores (data/glacier), exactly as the frozen stage 2 was fitted. Nothing is fitted on an external cohort.",
+ "reported": "Hit@1 per spectrum and per molecule with fractional ties; paired differences TwinCut - (MIST + GLACIER), (MIST + two-cut + GLACIER) - TwinCut and (MIST + GLACIER) - (MIST + single-cut) with 95% molecule-bootstrap intervals (2,500 resamples, seed 1051). No hypothesis test; no margin.",
+ "if_incomplete": "If GLACIER cannot be run on all fresh GNPS shortlists within the available CPU time, a seeded random subset of fresh GNPS molecules (default_rng(2616)) is scored in full and the subset is reported as such."
+}
