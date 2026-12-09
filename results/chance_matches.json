@@ -1,0 +1,289 @@
+{
+ "queries": 1500,
+ "candidates_scored": 42762,
+ "sample": "seeded sample of [M+H]+ validation queries whose out-of-fold shortlist keeps the target",
+ "hypothesis_load": {
+  "single_masses": {
+   "mean": 66.91228193255694,
+   "median": 54.0
+  },
+  "two_masses": {
+   "mean": 274.2948645994107,
+   "median": 236.0
+  },
+  "union_masses": {
+   "mean": 323.4590524297273,
+   "median": 281.0
+  },
+  "cover5_single": {
+   "mean": 0.005011589031616044,
+   "median": 0.0043777325939102045
+  },
+  "cover5_union": {
+   "mean": 0.021266575854256828,
+   "median": 0.01975134646132296
+  },
+  "cover2_single": {
+   "mean": 0.0020483893554808143,
+   "median": 0.0017690817509028497
+  },
+  "cover2_union": {
+   "mean": 0.009166216580277251,
+   "median": 0.00833676017981366
+  }
+ },
+ "match_counts": {
+  "measured": {
+   "mean_peaks": 23.217333333333332,
+   "2sigma": {
+    "target_mean": 7.788,
+    "others_mean": 4.515969909758975,
+    "target_share_of_peaks": 0.4008902842629809,
+    "others_share_of_peaks": 0.22254661724874034,
+    "target_minus_others_mean": 3.3292323757646383,
+    "target_minus_others_ci": [
+     3.049591285552338,
+     3.6182706037918075
+    ]
+   },
+   "5sigma": {
+    "target_mean": 9.235333333333333,
+    "others_mean": 6.0865656003630795,
+    "target_share_of_peaks": 0.46513731135181674,
+    "others_share_of_peaks": 0.29399951575256383,
+    "target_minus_others_mean": 3.225864230574852,
+    "target_minus_others_ci": [
+     2.9162163731053568,
+     3.566661275589092
+    ]
+   }
+  },
+  "offset": {
+   "mean_peaks": 23.217333333333332,
+   "2sigma": {
+    "target_mean": 0.009333333333333334,
+    "others_mean": 0.010097680545595218,
+    "target_share_of_peaks": 0.0003790224378939781,
+    "others_share_of_peaks": 0.0003913313326226538,
+    "target_minus_others_mean": -0.0006364432586843454,
+    "target_minus_others_ci": [
+     -0.004188252486289097,
+     0.002880908041939809
+    ]
+   },
+   "5sigma": {
+    "target_mean": 0.024,
+    "others_mean": 0.026241789473912494,
+    "target_share_of_peaks": 0.0008990219430373818,
+    "others_share_of_peaks": 0.0010839806215009933,
+    "target_minus_others_mean": -0.001909393473909603,
+    "target_minus_others_ci": [
+     -0.006952059446920058,
+     0.002888893774549816
+    ]
+   }
+  },
+  "integer": {
+   "mean_peaks": 23.217333333333332,
+   "2sigma": {
+    "target_mean": 1.7786666666666666,
+    "others_mean": 1.7045590448365595,
+    "target_share_of_peaks": 0.0809885695967635,
+    "others_share_of_peaks": 0.07716386037254643,
+    "target_minus_others_mean": 0.0956987030647036,
+    "target_minus_others_ci": [
+     0.010897679749428393,
+     0.18295393170158808
+    ]
+   },
+   "5sigma": {
+    "target_mean": 3.8853333333333335,
+    "others_mean": 3.8089659563956784,
+    "target_share_of_peaks": 0.1684801990001811,
+    "others_share_of_peaks": 0.16564556253652654,
+    "target_minus_others_mean": 0.12461427905199976,
+    "target_minus_others_ci": [
+     -0.025422194435516278,
+     0.29335165627502074
+    ]
+   }
+  }
+ },
+ "measured_matches_stored_scores_max_abs": 0.0,
+ "forward_scores": {
+  "measured": {
+   "two_cut_alone_on_shortlist": {
+    "spectra": 1500,
+    "molecules": 981,
+    "top1": 0.4739117825820412,
+    "top1_macro": 0.5408346922879765,
+    "top1_ci": [
+     0.438754548986213,
+     0.5093596289162411
+    ]
+   },
+   "cascade_stage2": {
+    "spectra": 1500,
+    "molecules": 981,
+    "top1": 0.6460013888888889,
+    "top1_macro": 0.6626715186584318,
+    "top1_ci": [
+     0.6118097223607439,
+     0.6814342425574811
+    ]
+   }
+  },
+  "offset": {
+   "two_cut_alone_on_shortlist": {
+    "spectra": 1500,
+    "molecules": 981,
+    "top1": 0.05766608677871617,
+    "top1_macro": 0.05576410499451682,
+    "top1_ci": [
+     0.04884226100309721,
+     0.06759432316281665
+    ]
+   },
+   "cascade_stage2": {
+    "spectra": 1500,
+    "molecules": 981,
+    "top1": 0.5095513888888888,
+    "top1_macro": 0.4920452117306317,
+    "top1_ci": [
+     0.47535929709757835,
+     0.5440982479320661
+    ]
+   }
+  },
+  "integer": {
+   "two_cut_alone_on_shortlist": {
+    "spectra": 1500,
+    "molecules": 981,
+    "top1": 0.0636538410790997,
+    "top1_macro": 0.05870087200355593,
+    "top1_ci": [
+     0.049654409232710674,
+     0.07838069910599728
+    ]
+   },
+   "cascade_stage2": {
+    "spectra": 1500,
+    "molecules": 981,
+    "top1": 0.5079180555555556,
+    "top1_macro": 0.49012540201265686,
+    "top1_ci": [
+     0.47314414292103246,
+     0.5427867699089657
+    ]
+   }
+  },
+  "mist_only_stage2": {
+   "spectra": 1500,
+   "molecules": 981,
+   "top1": 0.5102180555555555,
+   "top1_macro": 0.4923850010612468,
+   "top1_ci": [
+    0.4760440346983459,
+    0.5447330304088961
+   ]
+  },
+  "chance_on_shortlist": 0.05712468134506936
+ },
+ "contrasts": {
+  "measured_minus_offset_cascade": {
+   "diff": 0.13645000000000002,
+   "ci": [
+    0.10914803252531911,
+    0.16393608196875462
+   ],
+   "diff_macro": 0.1706263069278,
+   "ci_macro": [
+    0.14398981678978082,
+    0.19607614112583532
+   ]
+  },
+  "measured_minus_integer_cascade": {
+   "diff": 0.13808333333333334,
+   "ci": [
+    0.11100712982046634,
+    0.16516227391108196
+   ],
+   "diff_macro": 0.17254611664577485,
+   "ci_macro": [
+    0.14559415602802453,
+    0.19791525504187404
+   ]
+  },
+  "offset_minus_mist_only_cascade": {
+   "diff": -0.0006666666666666666,
+   "ci": [
+    -0.00206476576443439,
+    0.0
+   ],
+   "diff_macro": -0.00033978933061501866,
+   "ci_macro": [
+    -0.0010193679918450561,
+    0.0
+   ]
+  },
+  "integer_minus_mist_only_cascade": {
+   "diff": -0.0023,
+   "ci": [
+    -0.005345777985679079,
+    0.00037381482935390037
+   ],
+   "diff_macro": -0.0022595990485898745,
+   "ci_macro": [
+    -0.005317703024125042,
+    0.000288820931022766
+   ]
+  }
+ },
+ "case": {
+  "reference": {
+   "hypothesis_masses_single": 12,
+   "hypothesis_masses_all": 139,
+   "coverage5_all": 0.014199769397285962,
+   "coverage2_all": 0.006302475299229738,
+   "measured": {
+    "2sigma": 6,
+    "5sigma": 12
+   },
+   "measured_single_only": {
+    "2sigma": 2,
+    "5sigma": 4
+   },
+   "offset": {
+    "2sigma_mean": 0.0,
+    "5sigma_mean": 0.0
+   },
+   "integer": {
+    "2sigma_mean": 2.1,
+    "5sigma_mean": 3.64
+   }
+  },
+  "stage1_winner": {
+   "hypothesis_masses_single": 15,
+   "hypothesis_masses_all": 142,
+   "coverage5_all": 0.013570290824380516,
+   "coverage2_all": 0.006282692119210839,
+   "measured": {
+    "2sigma": 6,
+    "5sigma": 6
+   },
+   "measured_single_only": {
+    "2sigma": 1,
+    "5sigma": 1
+   },
+   "offset": {
+    "2sigma_mean": 0.0,
+    "5sigma_mean": 0.0
+   },
+   "integer": {
+    "2sigma_mean": 1.84,
+    "5sigma_mean": 4.06
+   }
+  },
+  "peaks": 19
+ }
+}

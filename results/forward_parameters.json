@@ -1,0 +1,289 @@
+{
+ "conditions": [
+  {
+   "condition": "[M+H]+ / other / CE unrecorded",
+   "validation_spectra": 971,
+   "beta_single_cut_seed1051": 0.7624,
+   "beta_single_cut_seed1052": 0.7648,
+   "beta_single_cut_seed1053": 0.7664,
+   "beta_two_cut_seed1051": 0.5935
+  },
+  {
+   "condition": "[M+H]+ / other / CE <16",
+   "validation_spectra": 421,
+   "beta_single_cut_seed1051": 0.7434,
+   "beta_single_cut_seed1052": 0.7337,
+   "beta_single_cut_seed1053": 0.7561,
+   "beta_two_cut_seed1051": 0.6268
+  },
+  {
+   "condition": "[M+H]+ / other / CE 16-31",
+   "validation_spectra": 402,
+   "beta_single_cut_seed1051": 0.8115,
+   "beta_single_cut_seed1052": 0.8399,
+   "beta_single_cut_seed1053": 0.8283,
+   "beta_two_cut_seed1051": 0.7105
+  },
+  {
+   "condition": "[M+H]+ / other / CE 31-51",
+   "validation_spectra": 444,
+   "beta_single_cut_seed1051": 0.8548,
+   "beta_single_cut_seed1052": 0.888,
+   "beta_single_cut_seed1053": 0.8895,
+   "beta_two_cut_seed1051": 0.8073
+  },
+  {
+   "condition": "[M+H]+ / other / CE >=51",
+   "validation_spectra": 256,
+   "beta_single_cut_seed1051": 0.9007,
+   "beta_single_cut_seed1052": 0.926,
+   "beta_single_cut_seed1053": 0.924,
+   "beta_two_cut_seed1051": 0.8919
+  },
+  {
+   "condition": "[M+H]+ / Orbitrap / CE unrecorded",
+   "validation_spectra": 3987,
+   "beta_single_cut_seed1051": 0.76,
+   "beta_single_cut_seed1052": 0.7636,
+   "beta_single_cut_seed1053": 0.7659,
+   "beta_two_cut_seed1051": 0.5985
+  },
+  {
+   "condition": "[M+H]+ / Orbitrap / CE <16",
+   "validation_spectra": 683,
+   "beta_single_cut_seed1051": 0.5937,
+   "beta_single_cut_seed1052": 0.5742,
+   "beta_single_cut_seed1053": 0.5655,
+   "beta_two_cut_seed1051": 0.4868
+  },
+  {
+   "condition": "[M+H]+ / Orbitrap / CE 16-31",
+   "validation_spectra": 3469,
+   "beta_single_cut_seed1051": 0.5619,
+   "beta_single_cut_seed1052": 0.5576,
+   "beta_single_cut_seed1053": 0.5665,
+   "beta_two_cut_seed1051": 0.3899
+  },
+  {
+   "condition": "[M+H]+ / Orbitrap / CE 31-51",
+   "validation_spectra": 1092,
+   "beta_single_cut_seed1051": 0.7757,
+   "beta_single_cut_seed1052": 0.7668,
+   "beta_single_cut_seed1053": 0.7746,
+   "beta_two_cut_seed1051": 0.6416
+  },
+  {
+   "condition": "[M+H]+ / Orbitrap / CE >=51",
+   "validation_spectra": 2967,
+   "beta_single_cut_seed1051": 0.782,
+   "beta_single_cut_seed1052": 0.7848,
+   "beta_single_cut_seed1053": 0.7854,
+   "beta_two_cut_seed1051": 0.6179
+  },
+  {
+   "condition": "[M+Na]+ / other / CE unrecorded",
+   "validation_spectra": 414,
+   "beta_single_cut_seed1051": 0.7488,
+   "beta_single_cut_seed1052": 0.7577,
+   "beta_single_cut_seed1053": 0.7539,
+   "beta_two_cut_seed1051": 0.6766,
+   "rho_single_cut_seed1051": 0.5163,
+   "rho_single_cut_seed1052": 0.5239,
+   "rho_single_cut_seed1053": 0.5318,
+   "rho_two_cut_seed1051": 0.3489
+  },
+  {
+   "condition": "[M+Na]+ / other / CE <16",
+   "validation_spectra": 20,
+   "beta_single_cut_seed1051": 0.7825,
+   "beta_single_cut_seed1052": 0.7364,
+   "beta_single_cut_seed1053": 0.7794,
+   "beta_two_cut_seed1051": 0.7569,
+   "rho_single_cut_seed1051": 0.6814,
+   "rho_single_cut_seed1052": 0.6869,
+   "rho_single_cut_seed1053": 0.6662,
+   "rho_two_cut_seed1051": 0.62
+  },
+  {
+   "condition": "[M+Na]+ / other / CE 16-31",
+   "validation_spectra": 28,
+   "beta_single_cut_seed1051": 0.7259,
+   "beta_single_cut_seed1052": 0.7399,
+   "beta_single_cut_seed1053": 0.7862,
+   "beta_two_cut_seed1051": 0.706,
+   "rho_single_cut_seed1051": 0.6683,
+   "rho_single_cut_seed1052": 0.6678,
+   "rho_single_cut_seed1053": 0.6613,
+   "rho_two_cut_seed1051": 0.5926
+  },
+  {
+   "condition": "[M+Na]+ / other / CE 31-51",
+   "validation_spectra": 34,
+   "beta_single_cut_seed1051": 0.8559,
+   "beta_single_cut_seed1052": 0.8098,
+   "beta_single_cut_seed1053": 0.8976,
+   "beta_two_cut_seed1051": 0.8524,
+   "rho_single_cut_seed1051": 0.7065,
+   "rho_single_cut_seed1052": 0.7283,
+   "rho_single_cut_seed1053": 0.6812,
+   "rho_two_cut_seed1051": 0.6824
+  },
+  {
+   "condition": "[M+Na]+ / other / CE >=51",
+   "validation_spectra": 0,
+   "beta_single_cut_seed1051": 0.7141,
+   "beta_single_cut_seed1052": 0.6905,
+   "beta_single_cut_seed1053": 0.8634,
+   "beta_two_cut_seed1051": 0.7065,
+   "rho_single_cut_seed1051": 0.7582,
+   "rho_single_cut_seed1052": 0.743,
+   "rho_single_cut_seed1053": 0.7487,
+   "rho_two_cut_seed1051": 0.7644
+  },
+  {
+   "condition": "[M+Na]+ / Orbitrap / CE unrecorded",
+   "validation_spectra": 4082,
+   "beta_single_cut_seed1051": 0.8364,
+   "beta_single_cut_seed1052": 0.8335,
+   "beta_single_cut_seed1053": 0.8595,
+   "beta_two_cut_seed1051": 0.8015,
+   "rho_single_cut_seed1051": 0.5303,
+   "rho_single_cut_seed1052": 0.5258,
+   "rho_single_cut_seed1053": 0.5307,
+   "rho_two_cut_seed1051": 0.3753
+  },
+  {
+   "condition": "[M+Na]+ / Orbitrap / CE <16",
+   "validation_spectra": 5,
+   "beta_single_cut_seed1051": 0.6378,
+   "beta_single_cut_seed1052": 0.5666,
+   "beta_single_cut_seed1053": 0.666,
+   "beta_two_cut_seed1051": 0.6014,
+   "rho_single_cut_seed1051": 0.7359,
+   "rho_single_cut_seed1052": 0.7222,
+   "rho_single_cut_seed1053": 0.7208,
+   "rho_two_cut_seed1051": 0.7025
+  },
+  {
+   "condition": "[M+Na]+ / Orbitrap / CE 16-31",
+   "validation_spectra": 59,
+   "beta_single_cut_seed1051": 0.768,
+   "beta_single_cut_seed1052": 0.7393,
+   "beta_single_cut_seed1053": 0.7367,
+   "beta_two_cut_seed1051": 0.7293,
+   "rho_single_cut_seed1051": 0.6969,
+   "rho_single_cut_seed1052": 0.7197,
+   "rho_single_cut_seed1053": 0.7045,
+   "rho_two_cut_seed1051": 0.6082
+  },
+  {
+   "condition": "[M+Na]+ / Orbitrap / CE 31-51",
+   "validation_spectra": 56,
+   "beta_single_cut_seed1051": 0.7703,
+   "beta_single_cut_seed1052": 0.8178,
+   "beta_single_cut_seed1053": 0.8633,
+   "beta_two_cut_seed1051": 0.7276,
+   "rho_single_cut_seed1051": 0.6743,
+   "rho_single_cut_seed1052": 0.6859,
+   "rho_single_cut_seed1053": 0.6697,
+   "rho_two_cut_seed1051": 0.5825
+  },
+  {
+   "condition": "[M+Na]+ / Orbitrap / CE >=51",
+   "validation_spectra": 39,
+   "beta_single_cut_seed1051": 0.922,
+   "beta_single_cut_seed1052": 0.9416,
+   "beta_single_cut_seed1053": 0.9459,
+   "beta_two_cut_seed1051": 0.9229,
+   "rho_single_cut_seed1051": 0.7514,
+   "rho_single_cut_seed1052": 0.7342,
+   "rho_single_cut_seed1053": 0.7331,
+   "rho_two_cut_seed1051": 0.747
+  }
+ ],
+ "summary": {
+  "beta_single_cut_mean_range": [
+   0.5620079437891642,
+   0.9365243911743164
+  ],
+  "beta_two_cut_range": [
+   0.3898954689502716,
+   0.9228999018669128
+  ],
+  "rho_sodium_single_cut_mean_range": [
+   0.524000346660614,
+   0.7499818205833435
+  ],
+  "rho_sodium_two_cut_range": [
+   0.3489369750022888,
+   0.7643832564353943
+  ]
+ },
+ "fallback": {
+  "candidate_share": 0.027629531044819043,
+  "target_share": 0.0008749806989551701,
+  "shortlist_slot_share": 0.04130518206629918,
+  "lists_with_any": 0.7664316228318493,
+  "stage1_winner_is_fallback": 0.02290390653147357,
+  "stage1_out_of_fold": {
+   "as_released (s = 0)": {
+    "stage1": {
+     "spectra": 19429,
+     "molecules": 3184,
+     "top1": 0.4898392740183211,
+     "top1_macro": 0.5779470723177202,
+     "top1_ci": [
+      0.45587228349135117,
+      0.5225629056735384
+     ],
+     "protonated": 0.5510053490495027,
+     "sodiated": 0.30013018084582366
+    },
+    "shortlist_recall": 0.8337536671985177,
+    "shortlist_recall_for_fallback_targets": 0.8823529411764706,
+    "fallback_shortlist_slot_share": 0.04130518206629918
+   },
+   "background-only (s = log beta_c)": {
+    "stage1": {
+     "spectra": 19429,
+     "molecules": 3184,
+     "top1": 0.4904569074528777,
+     "top1_macro": 0.5781454224284354,
+     "top1_ci": [
+      0.4564262124545188,
+      0.5231202145696807
+     ],
+     "protonated": 0.5513456703127753,
+     "sodiated": 0.3016079093659841
+    },
+    "shortlist_recall": 0.834422770085954,
+    "shortlist_recall_for_fallback_targets": 0.8823529411764706,
+    "fallback_shortlist_slot_share": 0.026968335204266444
+   }
+  },
+  "background_minus_released_stage1": {
+   "diff": 0.0006176334345565907,
+   "ci": [
+    -0.00014252518810794164,
+    0.0014393257959748234
+   ],
+   "diff_macro": 0.0001983501107151015,
+   "ci_macro": [
+    -0.0006340670230757626,
+    0.0011388365710744946
+   ]
+  },
+  "background_minus_released_recall": {
+   "diff": 0.0006691028874363066,
+   "ci": [
+    0.00019926508191164688,
+    0.001221535320018906
+   ],
+   "diff_macro": 0.0009531527411681241,
+   "ci_macro": [
+    0.0002538493982137964,
+    0.001936520771413673
+   ]
+  }
+ }
+}

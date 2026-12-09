@@ -1,0 +1,155 @@
+{
+ "queries": 1000,
+ "sample": "seeded validation queries with 256 candidates whose stored TwinCut shortlist keeps the target",
+ "stage1": {
+  "64": {
+   "queries": 1000,
+   "same_top_share": 0.964,
+   "hit1_full_list_scores": 0.7619761904761905,
+   "hit1_recomputed": 0.7489761904761905,
+   "recomputed_minus_full": {
+    "diff": -0.013,
+    "ci": [
+     -0.021511650236845474,
+     -0.005027526970870448
+    ],
+    "diff_macro": -0.01253316441286366,
+    "ci_macro": [
+     -0.021303258145363407,
+     -0.005189737163421372
+    ]
+   },
+   "reference_rank_changed_share": 0.095,
+   "kendall_tau_median": 0.9246031746031745,
+   "kendall_tau_mean": 0.9175267311820774
+  },
+  "16": {
+   "queries": 1000,
+   "same_top_share": 0.955,
+   "hit1_full_list_scores": 0.8926666666666667,
+   "hit1_recomputed": 0.8686666666666667,
+   "recomputed_minus_full": {
+    "diff": -0.024,
+    "ci": [
+     -0.03772671321139384,
+     -0.011280941616059392
+    ],
+    "diff_macro": -0.0203431656063235,
+    "ci_macro": [
+     -0.03365979050189576,
+     -0.008154312062206797
+    ]
+   },
+   "reference_rank_changed_share": 0.074,
+   "kendall_tau_median": 0.9,
+   "kendall_tau_mean": 0.8840045679802787
+  },
+  "5": {
+   "queries": 1000,
+   "same_top_share": 0.967,
+   "hit1_full_list_scores": 0.967,
+   "hit1_recomputed": 0.94,
+   "recomputed_minus_full": {
+    "diff": -0.027,
+    "ci": [
+     -0.037718955061974285,
+     -0.01682270065026752
+    ],
+    "diff_macro": -0.02509607351712615,
+    "ci_macro": [
+     -0.03619131161236424,
+     -0.014953216374269003
+    ]
+   },
+   "reference_rank_changed_share": 0.038,
+   "kendall_tau_median": 0.9999999999999999,
+   "kendall_tau_mean": 0.8886222222222223
+  }
+ },
+ "stage2": {
+  "32": {
+   "queries": 1000,
+   "same_top_share": 1.0,
+   "hit1_full_list_scores": 0.6606291666666666,
+   "hit1_recomputed": 0.6606291666666666,
+   "recomputed_minus_full": {
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "diff_macro": 0.0,
+    "ci_macro": [
+     0.0,
+     0.0
+    ]
+   },
+   "reference_rank_changed_share": 0.0,
+   "kendall_tau_median": 1.0,
+   "kendall_tau_mean": 1.0
+  },
+  "16": {
+   "queries": 1000,
+   "same_top_share": 0.949,
+   "hit1_full_list_scores": 0.7455875,
+   "hit1_recomputed": 0.7405875,
+   "recomputed_minus_full": {
+    "diff": -0.005,
+    "ci": [
+     -0.0151666091656604,
+     0.005078850439519624
+    ],
+    "diff_macro": -0.0030021482277121374,
+    "ci_macro": [
+     -0.014090404582885786,
+     0.007755236305048339
+    ]
+   },
+   "reference_rank_changed_share": 0.102,
+   "kendall_tau_median": 0.9333333333333332,
+   "kendall_tau_mean": 0.9136013669889987
+  },
+  "8": {
+   "queries": 1000,
+   "same_top_share": 0.944,
+   "hit1_full_list_scores": 0.8223333333333332,
+   "hit1_recomputed": 0.8093333333333332,
+   "recomputed_minus_full": {
+    "diff": -0.013,
+    "ci": [
+     -0.026715742790383076,
+     0.0
+    ],
+    "diff_macro": -0.010615274449860917,
+    "ci_macro": [
+     -0.022705493128425458,
+     0.001009405381585842
+    ]
+   },
+   "reference_rank_changed_share": 0.087,
+   "kendall_tau_median": 0.9285714285714285,
+   "kendall_tau_mean": 0.8800534739691367
+  },
+  "5": {
+   "queries": 1000,
+   "same_top_share": 0.94,
+   "hit1_full_list_scores": 0.8573,
+   "hit1_recomputed": 0.8302999999999999,
+   "recomputed_minus_full": {
+    "diff": -0.027,
+    "ci": [
+     -0.04134635308744302,
+     -0.013305834933717812
+    ],
+    "diff_macro": -0.02642200739945101,
+    "ci_macro": [
+     -0.04054627640529896,
+     -0.013821846282372598
+    ]
+   },
+   "reference_rank_changed_share": 0.079,
+   "kendall_tau_median": 0.9999999999999999,
+   "kendall_tau_mean": 0.8710843373493976
+  }
+ }
+}
