@@ -1,6 +1,6 @@
 # Pre-registrations and their provenance
 
-Every confirmatory or secondary look at held-out data was written down before scoring. Each record below gives the
+Every confirmatory or secondary look at held-out data listed in the tables below was written down before scoring. Later analyses of the same held-out data that were not pre-registered are listed at the end of this file. Each record below gives the
 git commit that added the pre-registration and the commit that added the result. Times are commit times in IST. They
 were recorded by git on the authors' machine and were not lodged with an external registry. Each file's
 `"written"` field is an estimate typed by hand and is not reliable; the commit times are the record. For example,
@@ -19,7 +19,7 @@ committed (LF line endings); `.gitattributes` stops git from converting line end
 
 ## First and second external looks (development repository)
 
-These two looks ran in the development repository `ajayc-iima/massspecgym-fragment-reranking`, branch
+These two looks ran in the development repository `ajayc-iima/massspecgym-fragment-reranking` (code archived in `development_snapshot/`), branch
 `charge-site-chemistry`, before this repository existed. The files in `external_looks/` are verbatim copies taken
 with `git show <commit>:<path>`. The development repository uses other names for the systems:
 
@@ -40,4 +40,23 @@ with `git show <commit>:<path>`. The development repository uses other names for
 The frozen record matches `models/fusion.json`: it has the same stage-1 weights and the same stage-2 floors. The
 first look's TwinCut scores (MassBank 40.89%, GNPS 50.97%) are the ones `scripts/evaluate.py` regenerates. Earlier,
 different systems of the development project had been scored on the same MassBank and GNPS spectra (26–27 November).
-The fresh GNPS set was built afterwards and used only for the pre-registered H1–H3.
+The fresh GNPS set was built afterwards. Its only confirmatory use is the pre-registered H1–H3.
+
+## Analyses of held-out data that were not pre-registered
+
+These were computed from the stored, frozen scores after the registered results above were known. None changed a
+model, a fusion weight or a registered result, and none is confirmatory. The paper reports them as descriptive.
+
+| Data | Analysis | Script, output | First commit |
+|---|---|---|---|
+| Test lists | Split by overlap with MIST's augmentation set (54.52% without the 175 overlapping spectra) | `scripts/review2_checks.py`, `results/review2_checks.json` (`test_overlap`) | `265e64d` |
+| Test lists | Uninformative-input control on the fixed matched shortlists (12.09%, random order 4.76%); added after the registered controls | `scripts/review2_checks.py`, `results/review2_checks.json` (`uninformative_fixed_shortlist`) | `265e64d` |
+| Test lists | Timing of the fusion step on stored scores; labels not used | `scripts/runtime_benchmark.py`, `results/runtime.json` | this commit |
+| Fresh GNPS, GNPS, MassBank | Risk–coverage (selective prediction) | `scripts/selective.py`, `results/selective.json` | `ca9b712` |
+| Fresh GNPS, GNPS, MassBank | Reliability bins | `scripts/selective.py`, `results/selective.json` (`reliability`) | this commit |
+| Fresh GNPS, GNPS, MassBank | Masking MIST-augmentation decoys in the scored lists | `results/decoy_audit.json` | `265e64d` |
+| Fresh GNPS, GNPS, MassBank | Precursor-mass and list-length distributions used to reweight validation | `scripts/review2_checks.py`, `results/review2_checks.json` (`reweighting`) | `265e64d` |
+| Fresh GNPS, GNPS, MassBank | Hit@1 re-tabulation, target similarity to training molecules, covariate distributions for reweighting validation; MassBank instrument and collision-energy strata | `scripts/review3_checks.py`, `results/review3_checks.json` | this commit |
+
+`results/review2_checks.json` was regenerated in `9ba98cb`, when the cascade was re-validated; its test-list values did not change.
+

@@ -11,7 +11,7 @@ It combines two experts with 12 fitted weights:
 | Hit@1 | MIST (cosine) | 40-weight ensemble | This model |
 |---|---:|---:|---:|
 | MassSpecGym validation, out of fold | 38.49% | 50.52% | **51.22%** |
-| MassSpecGym test lists (scored once, pre-registered) | 40.23% | | **54.53%** |
+| MassSpecGym test lists (pre-registered; later descriptive analyses in [PREREGISTRATIONS.md](results/PREREGISTRATIONS.md)) | 40.23% | | **54.53%** |
 | MassBank, external (2,536 spectra / 492 molecules) | 31.07% | 39.95% | **40.89%** |
 | GNPS, external (5,162 spectra / 1,777 molecules) | 34.27% | 47.44% | **50.97%** |
 | GNPS fresh set, pre-registered (5,074 / 1,771) | 34.18% | 46.55% | **49.96%** |
@@ -26,7 +26,7 @@ Further artifacts:
 - **External candidate lists.** `reference/candidates/` holds the external candidate lists without spectra (SMILES in scored order, with PubChem CIDs for GNPS). `scripts/external_lists.py` exports them, digests a query file, and reassembles query files from public spectra. The digests are in [data/README.md](data/README.md).
 - **Training seeds.** Four further two-bond training seeds are in `models/seeds/`, with results in [results/seed_robustness.json](results/seed_robustness.json) (`scripts/score_seed_variants.py`, then `scripts/seed_robustness.py`). These were run on a GPU cluster.
 - **Independent baseline.** [reference/glacier_alone_massbank.json](reference/glacier_alone_massbank.json) is GLACIER alone over the MassBank lists (development repository, commit `82f6569`).
-- **The 40-weight ensemble.** Its channels are implemented in the development repository (`ajayc-iima/massspecgym-fragment-reranking`) and are not part of this code. Only their per-spectrum outcomes ship here.
+- **The 40-weight ensemble.** Its channels are implemented in [`development_snapshot/`](development_snapshot/), a verbatim snapshot of the earlier development repository. Only their per-spectrum outcomes are used in the paper.
 
 ## Layout
 
@@ -49,6 +49,7 @@ reference/          external query identifiers and candidate lists, comparison o
 results/            generated tables and controls
 paper/              manuscript and figures
 tests/              unit tests (no data needed)
+development_snapshot/  archived code from the earlier development repository
 ```
 
 ## Setup

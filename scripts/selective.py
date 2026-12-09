@@ -40,7 +40,15 @@ def main():
         z = np.exp(z - z.max(1, keepdims=True))
         conf = z.max(1) / z.sum(1)
         order = np.argsort(-conf, kind="stable")
-        out[name] = dict(spectra=int(len(h)), accuracy_at_coverage={f"{c:.2f}": float(h[order[:max(1, int(round(c * len(h))))]].mean())
+        # Assign 1.0 to the last bin. Include retrieval misses in every denominator.
+        bins = np.clip(np.searchsorted(np.linspace(0, 1, 6), conf, side="right") - 1, 0, 4)
+        reliability = []
+        for i in range(5):
+            mask = bins == i
+            if mask.any():
+                reliability.append(dict(bin=i, spectra=int(mask.sum()), mean_confidence=float(conf[mask].mean()),
+                                        hit1=float(h[mask].mean())))
+        out[name] = dict(spectra=int(len(h)), reliability=reliability, accuracy_at_coverage={f"{c:.2f}": float(h[order[:max(1, int(round(c * len(h))))]].mean())
                                                                    for c in COVERAGE},
                          mean_confidence=float(conf.mean()), mean_accuracy=float(h.mean()))
     (paths.RESULTS / "selective.json").write_text(json.dumps(out, indent=1))

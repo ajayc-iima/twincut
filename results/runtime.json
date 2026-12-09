@@ -1,0 +1,61 @@
+{
+ "note": "CPU timings on Windows ARM64 with four torch threads; absolute values are not representative of the authors' cluster. Pair counts are hardware independent.",
+ "spectra_timed": 100,
+ "setup_library_s": 1.1279668000061065,
+ "candidates_per_query": 143.96,
+ "setup_basis_export_s": 559.4830793999135,
+ "stage1_forward": {
+  "n": 3,
+  "mean_ms": 1597.2386667660128,
+  "median_ms": 861.400900175795,
+  "total_s": 4.791716000298038,
+  "items": 14396,
+  "us_per_item": 332.8505140523783,
+  "pairs_per_query": 143.96
+ },
+ "stage2_forward": {
+  "n": 1,
+  "mean_ms": 1787.302999990061,
+  "median_ms": 1787.302999990061,
+  "total_s": 1.787302999990061,
+  "items": 2908,
+  "us_per_item": 614.6158872042851,
+  "pairs_per_query": 29.08
+ },
+ "fusion": {
+  "n": 1,
+  "mean_ms": 579.5978999231011,
+  "median_ms": 579.5978999231011,
+  "total_s": 0.5795978999231011,
+  "items": 17556,
+  "us_per_item": 33.01423444538056,
+  "pairs_per_query": 164.8480861244019
+ },
+ "single_bond_enumeration": {
+  "n": 1,
+  "mean_ms": 164.89440016448498,
+  "median_ms": 164.89440016448498,
+  "total_s": 0.16489440016448498,
+  "items": 100,
+  "us_per_item": 1648.9440016448498,
+  "hypotheses_per_candidate": 140.67
+ },
+ "two_bond_enumeration": {
+  "n": 1,
+  "mean_ms": 1390.6883001327515,
+  "median_ms": 1390.6883001327515,
+  "total_s": 1.3906883001327515,
+  "items": 20,
+  "us_per_item": 69534.41500663757,
+  "tokens_per_candidate": 575.55
+ },
+ "mist_inference": {
+  "n": 1,
+  "mean_ms": 279.02060002088547,
+  "median_ms": 279.02060002088547,
+  "total_s": 0.27902060002088547,
+  "items": 10,
+  "us_per_item": 27902.060002088547,
+  "queries": 10
+ }
+}

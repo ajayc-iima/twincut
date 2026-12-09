@@ -46,7 +46,7 @@ def molecular_graph(mol):
     for a in mol.GetAtoms():
         atoms[a.GetIdx()] = (ELEMENTS.get(a.GetAtomicNum(), 12), int(a.GetIsAromatic()), int(a.IsInRing()),
                              min(a.GetDegree(), 6), min(a.GetTotalNumHs(), 4), a.GetFormalCharge() + 2,
-                             int(a.GetHybridization()) % 8, min(a.GetNumRadicalElectrons(), 2))
+                             int(getattr(a.GetHybridization(), "value", a.GetHybridization())) % 8, min(a.GetNumRadicalElectrons(), 2))
     edges, bonds = [], []
     for b in mol.GetBonds():
         u, v = b.GetBeginAtomIdx(), b.GetEndAtomIdx()

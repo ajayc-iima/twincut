@@ -56,7 +56,7 @@ All three sets apply the same filters:
 - At least one peak below precursor − 1.5 Da.
 - First InChIKey block absent from every MassSpecGym fold.
 
-Each spectrum keeps up to 60 peaks below precursor − 1.5 Da plus the precursor peak, scaled to a maximum of 1. Candidate lists are permuted with `default_rng(2612)`.
+Each spectrum keeps the 60 most intense peaks in m/z 10-1,000 plus the precursor peak, scaled to a maximum of 1; the forward model uses only retained peaks below precursor − 1.5 Da. Candidate lists are permuted with `default_rng(2612)`.
 
 MassBank decoys are MassSpecGym pool molecules with the same formula, deduplicated by InChIKey block, with at most 255 drawn using `default_rng(2611)`.
 
