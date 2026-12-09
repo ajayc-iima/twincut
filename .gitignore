@@ -9,3 +9,5 @@ paper/latex/*.aux
 paper/latex/*.log
 paper/latex/*.bbl
 paper/latex/*.blg
+/REVIEW_2026-12-02.md
+/manuscript.pdf
