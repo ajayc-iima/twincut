@@ -1,0 +1,219 @@
+{
+  "fold": "val",
+  "models": [
+    "dual_epoch3_full_val",
+    "onepass_prior_pilot_full_val"
+  ],
+  "cases": [
+    {
+      "case": 1,
+      "category": "contrastive_only_correct",
+      "spectrum_row": 24624,
+      "query": 805,
+      "candidates": 256,
+      "metadata": {
+        "identifier": "MassSpecGymID0030361",
+        "smiles": "CN/C(=C\\[N+](=O)[O-])NCCSCc1ccc(CN(C)C)o1",
+        "inchikey": "VMXUWOKSQNHOCA",
+        "formula": "C13H22N4O3S",
+        "precursor_formula": "C13H23N4O3S",
+        "parent_mass": "314.141224",
+        "precursor_mz": "315.1485",
+        "adduct": "[M+H]+",
+        "instrument_type": "Orbitrap",
+        "collision_energy": "22.060395",
+        "fold": "val",
+        "simulation_challenge": "True"
+      },
+      "prediction_molecule_ids": [
+        160146,
+        160299
+      ],
+      "selection": "seed-17 random distinct molecules within predefined correctness strata; unique top scores; at least 8 candidates",
+      "prediction_smiles": [
+        "CN/C(=C\\[N+](=O)[O-])NCCSCc1ccc(CN(C)C)o1",
+        "CCN(CC)CCNC(=O)c1ccc(N)cc1S(N)(=O)=O"
+      ],
+      "computed_structure_formulas": [
+        "C13H22N4O3S",
+        "C13H22N4O3S",
+        "C13H22N4O3S"
+      ]
+    },
+    {
+      "case": 2,
+      "category": "contrastive_only_correct",
+      "spectrum_row": 72722,
+      "query": 3438,
+      "candidates": 256,
+      "metadata": {
+        "identifier": "MassSpecGymID0092074",
+        "smiles": "CCOc1ccc2[nH]cc(C(=O)NCc3ccccc3)c(=O)c2n1",
+        "inchikey": "DGFVZQGXKQCQGK",
+        "formula": "C18H17N3O3",
+        "precursor_formula": "C18H18N3O3",
+        "parent_mass": "323.127024",
+        "precursor_mz": "324.1343",
+        "adduct": "[M+H]+",
+        "instrument_type": "Orbitrap",
+        "collision_energy": "60.0",
+        "fold": "val",
+        "simulation_challenge": "True"
+      },
+      "prediction_molecule_ids": [
+        678264,
+        678350
+      ],
+      "selection": "seed-17 random distinct molecules within predefined correctness strata; unique top scores; at least 8 candidates",
+      "prediction_smiles": [
+        "CCOc1ccc2[nH]cc(C(=O)NCc3ccccc3)c(=O)c2n1",
+        "O=C(N[C@@H](CCc1nc2ccccc2[nH]1)C(=O)O)c1ccccc1"
+      ],
+      "computed_structure_formulas": [
+        "C18H17N3O3",
+        "C18H17N3O3",
+        "C18H17N3O3"
+      ]
+    },
+    {
+      "case": 3,
+      "category": "onepass_only_correct",
+      "spectrum_row": 147564,
+      "query": 15473,
+      "candidates": 256,
+      "metadata": {
+        "identifier": "MassSpecGymID0215985",
+        "smiles": "O=C(CCC(=O)N1CCCC1c1nc2ccccc2s1)NCCc1c[nH]c2ccccc12",
+        "inchikey": "CJMMBUSNZYNGGW",
+        "formula": "C25H26N4O2S",
+        "precursor_formula": "C25H27N4O2S",
+        "parent_mass": "446.177644",
+        "precursor_mz": "447.18492",
+        "adduct": "[M+H]+",
+        "instrument_type": "Orbitrap",
+        "collision_energy": "60.0",
+        "fold": "val",
+        "simulation_challenge": "True"
+      },
+      "prediction_molecule_ids": [
+        2820342,
+        2637254
+      ],
+      "selection": "seed-17 random distinct molecules within predefined correctness strata; unique top scores; at least 8 candidates",
+      "prediction_smiles": [
+        "Cc1cccc(C)c1NC(=O)C(Cc1c[nH]c2ccccc12)NC(=O)CCc1nccs1",
+        "O=C(CCC(=O)N1CCCC1c1nc2ccccc2s1)NCCc1c[nH]c2ccccc12"
+      ],
+      "computed_structure_formulas": [
+        "C25H26N4O2S",
+        "C25H26N4O2S",
+        "C25H26N4O2S"
+      ]
+    },
+    {
+      "case": 4,
+      "category": "onepass_only_correct",
+      "spectrum_row": 2362,
+      "query": 165,
+      "candidates": 30,
+      "metadata": {
+        "identifier": "MassSpecGymID0002827",
+        "smiles": "COc1cc(OC)n2nc(S(=O)(=O)Nc3c(Cl)ccc(C)c3Cl)nc2n1",
+        "inchikey": "VGHPMIFEKOFHHQ",
+        "formula": "C14H13Cl2N5O4S",
+        "precursor_formula": "C14H14Cl2N5O4S",
+        "parent_mass": "417.006524",
+        "precursor_mz": "418.0138",
+        "adduct": "[M+H]+",
+        "instrument_type": "Orbitrap",
+        "collision_energy": "90.0",
+        "fold": "val",
+        "simulation_challenge": "True"
+      },
+      "prediction_molecule_ids": [
+        32076,
+        32052
+      ],
+      "selection": "seed-17 random distinct molecules within predefined correctness strata; unique top scores; at least 8 candidates",
+      "prediction_smiles": [
+        "NC(N)=N/C(N)=N/c1ccc(Oc2ccc(Cl)cc2Cl)cc1S(=O)(=O)O",
+        "COc1cc(OC)n2nc(S(=O)(=O)Nc3c(Cl)ccc(C)c3Cl)nc2n1"
+      ],
+      "computed_structure_formulas": [
+        "C14H13Cl2N5O4S",
+        "C14H13Cl2N5O4S",
+        "C14H13Cl2N5O4S"
+      ]
+    },
+    {
+      "case": 5,
+      "category": "both_incorrect",
+      "spectrum_row": 30183,
+      "query": 961,
+      "candidates": 76,
+      "metadata": {
+        "identifier": "MassSpecGymID0037094",
+        "smiles": "CC(O)(CS(=O)(=O)c1ccc(F)cc1)C(=O)Nc1ccc(C#N)c(C(F)(F)F)c1",
+        "inchikey": "LKJPYSCBVHEWIU",
+        "formula": "C18H14F4N2O4S",
+        "precursor_formula": "C18H15F4N2O4S",
+        "parent_mass": "430.060724",
+        "precursor_mz": "431.068",
+        "adduct": "[M+H]+",
+        "instrument_type": "QTOF",
+        "collision_energy": "",
+        "fold": "val",
+        "simulation_challenge": "False"
+      },
+      "prediction_molecule_ids": [
+        193352,
+        193332
+      ],
+      "selection": "seed-17 random distinct molecules within predefined correctness strata; unique top scores; at least 8 candidates",
+      "prediction_smiles": [
+        "C[C@H]1Oc2c(F)cc(-c3cccc(S(C)(=O)=NC(=O)C(F)(F)F)c3)cc2NC1=O",
+        "CC1(C)C(=O)N(c2ccc(F)c(C(F)(F)F)c2)C(=O)N1S(=O)(=O)c1ccccc1"
+      ],
+      "computed_structure_formulas": [
+        "C18H14F4N2O4S",
+        "C18H14F4N2O4S",
+        "C18H14F4N2O4S"
+      ]
+    },
+    {
+      "case": 6,
+      "category": "both_incorrect",
+      "spectrum_row": 37452,
+      "query": 1185,
+      "candidates": 256,
+      "metadata": {
+        "identifier": "MassSpecGymID0045583",
+        "smiles": "CNC(=C[N+](=O)[O-])NCCSCc1ccc(CN(C)C)o1",
+        "inchikey": "VMXUWOKSQNHOCA",
+        "formula": "C13H22N4O3S",
+        "precursor_formula": "C13H23N4O3S",
+        "parent_mass": "314.141224",
+        "precursor_mz": "315.1485",
+        "adduct": "[M+H]+",
+        "instrument_type": "QTOF",
+        "collision_energy": "40.0",
+        "fold": "val",
+        "simulation_challenge": "True"
+      },
+      "prediction_molecule_ids": [
+        240784,
+        240821
+      ],
+      "selection": "seed-17 random distinct molecules within predefined correctness strata; unique top scores; at least 8 candidates",
+      "prediction_smiles": [
+        "C[C@H](Cn1cccn1)NC(=O)[C@@H]1CCCN(S(C)(=O)=O)C1",
+        "C[C@@H](Cn1ccnc1)NC(=O)[C@H]1CCCN(S(C)(=O)=O)C1"
+      ],
+      "computed_structure_formulas": [
+        "C13H22N4O3S",
+        "C13H22N4O3S",
+        "C13H22N4O3S"
+      ]
+    }
+  ]
+}

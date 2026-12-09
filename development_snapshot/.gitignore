@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+runs/
+cache_norm/
+*.npz
+*.npy
+*.ckpt
+*.tmp
+*.partial
+*.zip
+*.whl
+
+# Live run-queue state written by the experiment runners
+results/*.status.json

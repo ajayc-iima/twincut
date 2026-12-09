@@ -1,0 +1,106 @@
+﻿{
+  "experts": [
+    "mist_v2_cosine",
+    "mist_v2_likelihood",
+    "mist_v2_balanced",
+    "dual_epoch6",
+    "structure_prior_v2",
+    "nn_transfer",
+    "fragment_evidence_v2"
+  ],
+  "weights": [
+    0.13486415147781372,
+    -0.5692742466926575,
+    1.310495376586914,
+    0.3061368763446808,
+    0.015177106484770775,
+    -0.006377246230840683,
+    0.2857586145401001,
+    -0.28365519642829895,
+    -0.8115394711494446,
+    0.811317503452301,
+    -0.1787365972995758,
+    0.01763562299311161,
+    -0.23178842663764954,
+    -0.4153171479701996
+  ],
+  "family": "count_conditional",
+  "oof_scores": {
+    "expert:mist_v2_cosine": 0.3849028405410135,
+    "expert:mist_v2_likelihood": 0.35898466226553416,
+    "expert:mist_v2_balanced": 0.39649118002684297,
+    "expert:dual_epoch6": 0.13424714541923113,
+    "expert:structure_prior_v2": 0.07144771686692251,
+    "expert:nn_transfer": 0.14338885875451812,
+    "expert:fragment_evidence_v2": 0.23957411071353568,
+    "global": 0.4150477289406836,
+    "count_conditional": 0.4158783046214681
+  },
+  "ablations": {
+    "mist_only": {
+      "experts": [
+        "mist_v2_cosine",
+        "mist_v2_likelihood",
+        "mist_v2_balanced"
+      ],
+      "weights": [
+        0.5963929295539856,
+        -0.4351280629634857,
+        1.2402642965316772
+      ],
+      "family": "global",
+      "oof_scores": {
+        "expert:mist_v2_cosine": 0.3849028405410135,
+        "expert:mist_v2_likelihood": 0.35898466226553416,
+        "expert:mist_v2_balanced": 0.39649118002684297,
+        "global": 0.4032347380192921,
+        "count_conditional": 0.40090788983702164
+      }
+    },
+    "without_fragment": {
+      "experts": [
+        "mist_v2_cosine",
+        "mist_v2_likelihood",
+        "mist_v2_balanced",
+        "dual_epoch6",
+        "structure_prior_v2",
+        "nn_transfer"
+      ],
+      "weights": [
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "family": "expert:mist_v2_balanced",
+      "oof_scores": {
+        "expert:mist_v2_cosine": 0.3849028405410135,
+        "expert:mist_v2_likelihood": 0.35898466226553416,
+        "expert:mist_v2_balanced": 0.39649118002684297,
+        "expert:dual_epoch6": 0.13424714541923113,
+        "expert:structure_prior_v2": 0.07144771686692251,
+        "expert:nn_transfer": 0.14338885875451812,
+        "global": 0.39376884965148934,
+        "count_conditional": 0.39414414774540396
+      }
+    }
+  },
+  "metric": "pooled out-of-fold expected random-tie Hit@1",
+  "grouped_folds": 3,
+  "molecules": 3184,
+  "calibration_rows": 5184,
+  "seed": 3089,
+  "validation_sha256": {
+    "mist_v2_cosine": "9b1cda47a074355e9ab91ed2412ce4cec687f21a591a44d672c19098084883c3",
+    "mist_v2_likelihood": "e81fbfd05210e81ab7d90dc34f55a0e3adbbf873825a8916985bc292f32fefdd",
+    "mist_v2_balanced": "139f5d3656cfe6dd70c2aa3c00ce33c68c5b6197c2bda4ed13e91c189885440e",
+    "dual_epoch6": "da4e4f4028b43d235ef3e87dcce95106e064c3f81bfdae67b44c6fdfe338a325",
+    "structure_prior_v2": "8b59e34b2296a932c807718346d5e0259285cdb3795ed8fa9bbbeadd5a4aa86e",
+    "nn_transfer": "f8a7c838c985c1e47d3adee6db330277234dc4398f5dd93fb7c00579ed0372e3",
+    "fragment_evidence_v2": "2f463fe222dce609c68937fad7172936d55962a0f70021e7e8e36777e5219adc"
+  },
+  "input_test": false,
+  "source_sha256": "2590049fc69ba762f22195aa267958ccf61a4d56a30a57c91a2b7080e5efbf14"
+}

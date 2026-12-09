@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "tests": [
+    "finite valid scores and strict padding masks",
+    "peak-order invariance",
+    "candidate-order equivariance",
+    "padding-content and padding-length independence",
+    "finite gradients through shared refinement",
+    "official flat-candidate pack/unpack contract",
+    "single-pass, untied-depth and no-feedback controls execute",
+    "memorisation of a tiny synthetic batch",
+    "full default configuration forward and backward"
+  ],
+  "torch_version": "2.14.0+cpu",
+  "device": "cpu",
+  "synthetic_loss_before": 1.457052230834961,
+  "synthetic_loss_after": 0.0028851907700300217,
+  "default_parameter_count": 1357569,
+  "untied_parameter_count": 2548737,
+  "elapsed_seconds": 2.864,
+  "benchmark_trained": false
+}

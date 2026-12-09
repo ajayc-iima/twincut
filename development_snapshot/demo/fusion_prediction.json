@@ -1,0 +1,42 @@
+{
+  "fusion_config": "C:\\Users\\chou_\\Documents\\Codex\\2026-11-16\\let\\outputs\\plaksha_spectral_project\\results\\fusion_dual6_onepass.json",
+  "components": [
+    {
+      "checkpoint": "C:\\Users\\chou_\\Documents\\Codex\\2026-11-16\\let\\outputs\\plaksha_spectral_project\\references\\dual_epoch6.pt",
+      "checkpoint_sha256": "5329009c2302265237dd0df8e9624d1635693abeb8d177720433d5e51d3bcbca"
+    },
+    {
+      "checkpoint": "C:\\Users\\chou_\\Documents\\Codex\\2026-11-16\\let\\outputs\\plaksha_spectral_project\\runs\\onepass_prior_pilot\\best.pt",
+      "checkpoint_sha256": "9f031ba812e64379f80c7453057c7d99228ba657173ad0653052ad7e914c4cb5"
+    }
+  ],
+  "input_sha256": "55b975d287e73e90cda27939b512115cfa6a2bda1457ccf78d417c6be4920a79",
+  "candidate_count": 256,
+  "score_meaning": "Model ranking score, not a calibrated probability of chemical correctness",
+  "top_candidates": [
+    {
+      "rank": 1,
+      "candidate_index": 0,
+      "smiles": "CN/C(=C\\[N+](=O)[O-])NCCSCc1ccc(CN(C)C)o1",
+      "inchikey_2d": "VMXUWOKSQNHOCA",
+      "score": 0.02322322502732277,
+      "score_ties": 1
+    },
+    {
+      "rank": 2,
+      "candidate_index": 192,
+      "smiles": "CNC(CCSCc1ccc(CN(C)C)o1)=C(N)[N+](=O)[O-]",
+      "inchikey_2d": "PZUSILGYGJONKA",
+      "score": 0.02167632058262825,
+      "score_ties": 1
+    },
+    {
+      "rank": 3,
+      "candidate_index": 44,
+      "smiles": "Cc1nccn1C(C)C(=O)N1CCCN(S(C)(=O)=O)CC1",
+      "inchikey_2d": "ZJDGLPGKXKHWFC",
+      "score": 0.014934591017663479,
+      "score_ties": 1
+    }
+  ]
+}
