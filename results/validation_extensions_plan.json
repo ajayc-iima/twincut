@@ -1,0 +1,26 @@
+{
+ "written": "2026-12-08, before any GLACIER score on the new lists and before any three-bond model was trained; not committed at that time",
+ "data": "MassSpecGym validation only; no test or external set is scored",
+ "glacier": {
+  "lists": {
+   "A_primary": "top 32 by the sum of the standardised balanced and whitened MIST similarities (no fitted weights, no forward model)",
+   "B": "TwinCut's own outer-fold stage-1 top 32"
+  },
+  "systems": "the same cross-fitted head with two MIST channels plus one forward model: GLACIER (standardised, separate weights with and without recorded collision energy; mean of 20, 40 and 60 when missing), single-cut, two-cut",
+  "primary": "MIST + two-cut minus MIST + GLACIER on lists A, per spectrum, molecule-cluster bootstrap 95% interval; a target outside the list is a miss",
+  "secondary": [
+   "molecule-averaged difference",
+   "lists B",
+   "recorded and missing energy",
+   "ion type",
+   "MIST + two-cut + GLACIER minus MIST + two-cut"
+  ]
+ },
+ "three_bond": {
+  "tokens": "all connected pieces bounded by exactly three cuttable bonds (acyclic single or ring), hydrogen shifts -3, -1, +1, +3, added to the one- and two-cut tokens",
+  "training": "recipe of the two-cut model, seed 1051, started from single-bond seed 1051; three-cut kinds start 4 nats below the median single-bond log rate",
+  "primary": "outer-fold cascade Hit@1 with the one+two+three-cut score minus the released one+two-cut cascade",
+  "reporting": "reported whichever way it comes out; the released TwinCut model does not change"
+ },
+ "seen_before_writing": "a pilot on stored 16-candidate lists from the earlier ensemble: MIST 42.35, MIST + single-cut 50.59, MIST + GLACIER 50.63, all three 52.47; GLACIER alone 38.60, single-cut alone 33.12"
+}
