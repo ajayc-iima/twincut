@@ -29,7 +29,7 @@ Which of several structures with the same molecular formula produced a measured 
 \section{Introduction}
 A molecular formula can fit several structures with different bond connectivity. A collision-induced tandem mass spectrum constrains that connectivity through the masses of product ions. The same product-ion mass can, however, arise from different structures. In a candidate-ranking experiment the question is whether a spectrum discriminates its reference structure from the other structures in a specified list.
 
-Two approaches make different use of the peaks. CSI:FingerID and MIST infer structural properties from the spectrum and compare the resulting fingerprint to each candidate.\cite{duhrkop2015,goldman2023mist} MetFrag, CFM-ID, ICEBERG and FraGNNet work in the other direction, generating candidate-specific fragments or spectra that can be compared with the measurement.\cite{ruttkies2016,wang2021cfmid,goldman2024iceberg,wang2025iceberg,young2025fragnnet} Fingerprint prediction accuracy and the rank of the reference structure measure different objectives.\cite{dewaele2026} Combining evidence is also established. MetFusion merged MetFrag's in silico fragment scores with spectral-library similarity,\cite{gerlich2013metfusion} competitive fragmentation modelling learned fragmentation probabilities from measured spectra,\cite{allen2015cfm} and SIRIUS~4 combines fragmentation trees with CSI:FingerID, with COSMIC adding a confidence score for structure annotations.\cite{duhrkop2019sirius,hoffmann2022cosmic} TwinCut's contribution is narrower: a learned, graph-conditioned rate for each admissible single- or two-bond cut, fused listwise with fingerprint similarities and tested with spectrum interventions and a preregistered external comparison. We did not rerun CFM-ID, MetFrag or MetFusion on our lists.
+Methods make different use of the peaks. CSI:FingerID and MIST infer structural properties from the spectrum and compare the resulting fingerprint to each candidate.\cite{duhrkop2015,goldman2023mist} MetFrag, CFM-ID, ICEBERG and FraGNNet work in the other direction, generating candidate-specific fragments or spectra that can be compared with the measurement.\cite{ruttkies2016,wang2021cfmid,goldman2024iceberg,wang2025iceberg,young2025fragnnet} Contrastive methods such as MVP instead embed spectra and molecules in a shared space.\cite{chen2026mvp} Fingerprint prediction accuracy and the rank of the reference structure measure different objectives.\cite{dewaele2026} Combining evidence is also established. MetFusion merged MetFrag's in silico fragment scores with spectral-library similarity,\cite{gerlich2013metfusion} competitive fragmentation modelling learned fragmentation probabilities from measured spectra,\cite{allen2015cfm} and SIRIUS~4 combines fragmentation trees with CSI:FingerID, with COSMIC adding a confidence score for structure annotations.\cite{duhrkop2019sirius,hoffmann2022cosmic} TwinCut's contribution is narrower: a learned, graph-conditioned rate for each admissible single- or two-bond cut, fused listwise with fingerprint similarities and tested with spectrum interventions and a preregistered external comparison. We did not rerun CFM-ID, MetFrag or MetFusion on our lists.
 
 MassSpecGym supplies common splits and candidate lists.\cite{bushuiev2024} Candidate construction itself can carry a strong signal. On the formula-known test lists, Liu et al.\ reported 49.98\% top-1 accuracy from PubChem ordering alone and 40.31\% from augmented MIST with cosine scoring.\cite{liu2026} Spectrum interventions have also been used to audit two-stage candidate ranking on the mass-based task.\cite{xue2026} To attribute an improvement to the measured spectrum, we need to know which candidates the model sees, what changes when it sees the wrong spectrum, and whether the improvement persists in an external library.
 
@@ -229,7 +229,7 @@ TwinCut scored 54.53\% Hit@1 with fractional tie credit (95\% CI 50.74 to 58.05)
 Method & Hit@1 \\
 \midrule
 JESTR & 11.82 \\
-MVP & 13.96 \\
+MVP$^d$ & 13.96 \\
 FLARE & 22.66 \\
 ICEBERG$^a$ & 36.18 \\
 GLACIER$^a$ & 39.47 \\
@@ -241,7 +241,8 @@ PubChem order, no spectrum$^b$ & 49.98 \\
 
 \noindent\parbox{\columnwidth}{\footnotesize $^a$ Evaluated with imputed collision energies. TwinCut treats unrecorded energies as their own condition.\\
 $^b$ A shortcut that ignores the spectrum.\\
-$^c$ Leaderboard tie convention (9,575 of 17,556). The score is 54.53\% with fractional tie credit.}
+$^c$ Leaderboard tie convention (9,575 of 17,556). The score is 54.53\% with fractional tie credit.\\
+$^d$ Ranks with a consensus spectrum pooled over each test molecule's spectra.\cite{chen2026mvp}}
 \end{table}
 
 \subsection{Prospective transfer to fresh GNPS}
