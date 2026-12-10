@@ -8,8 +8,25 @@ Below, the referee's points are summarised in italics, followed by our response 
 
 *Request: swap at least two independent forward models into the stage-2 slot on MassBank and fresh GNPS; report MIST + forward + GLACIER; add a MIST + PubChem-order fusion on the test lists; recast the novelty claim against CFM-ID, MetFrag/MetFusion and ICEBERG.*
 
-- **GLACIER in the stage-2 slot.** We wrote a plan before any external GLACIER prediction was made (`results/glacier_external_plan.json`, commit `104b987`). It covers TwinCut, MIST + GLACIER, MIST + two-cut + GLACIER, MIST + single-cut and GLACIER alone. All weights were fitted on validation only. **[RESULTS TO BE INSERTED: MassBank (all 2,536 spectra) and fresh GNPS.]** Because the GPU allocation was spent, GLACIER ran on CPU. Following the plan's fallback, fresh GNPS was scored on a seeded subset of 500 molecules (1,501 spectra, `default_rng(2616)`), and the subset was committed before scoring (`5d4db25`).
-- **ICEBERG, FraGNNet and CFM-ID.** We could not run these within the compute available for this revision. ICEBERG and FraGNNet would need retraining or GPU inference on about 0.4 million shortlisted candidate–spectrum pairs. We state in the Introduction that CFM-ID, MetFrag and MetFusion were not rerun on our lists.
+- **GLACIER in the stage-2 slot.** We wrote a plan before any external GLACIER prediction was made (`results/glacier_external_plan.json`, commit `104b987`). Every system reranks TwinCut's frozen stage-1 shortlists, all fused weights were fitted on validation only, and the results are exploratory (new subsection and Table 6; `results/glacier_external.json`). The predictions for the full MassBank and full fresh GNPS shortlists came from a GPU run (8.6 min), so the planned subset fallback was not needed. An independent laptop CPU run on MassBank agreed with it to a mean absolute difference of 0.0006 in similarity.
+
+  | Stage 2 (Hit@1 %, per molecule in parentheses) | MassBank | Fresh GNPS |
+  |---|---|---|
+  | MIST + single-cut | 39.73 (38.62) | 46.65 (50.73) |
+  | GLACIER alone | 33.09 (28.22) | 45.34 (47.83) |
+  | MIST + GLACIER | 42.71 (38.13) | 51.14 (53.81) |
+  | MIST + two-cut (TwinCut) | 40.89 (39.60) | 49.96 (53.33) |
+  | MIST + two-cut + GLACIER | 44.87 (40.15) | 54.32 (57.57) |
+
+  - **TwinCut minus MIST + GLACIER:**
+    - MassBank: −1.81 per spectrum (−4.74 to 1.40), +1.47 per molecule (−0.95 to 4.03).
+    - Fresh GNPS: −1.18 per spectrum (−2.42 to 0.00), −0.48 per molecule (−1.77 to 0.79).
+  - **Adding GLACIER to TwinCut:**
+    - MassBank: +3.98 per spectrum (2.01 to 6.01).
+    - Fresh GNPS: +4.36 per spectrum (3.36 to 5.35), +4.24 per molecule (3.20 to 5.32).
+
+  The referee's concern is therefore partly borne out. The two-cut network is not better than an existing forward model in the same slot; the two are interchangeable within the uncertainty and complementary when combined. The Abstract, Limits and Conclusions now say this. The released model is unchanged and does not include GLACIER.
+- **ICEBERG, FraGNNet and CFM-ID.** We could not run a second independent model within the compute available for this revision. ICEBERG and FraGNNet would need retraining or GPU inference on about 0.4 million shortlisted candidate–spectrum pairs. We state in the Introduction that CFM-ID, MetFrag and MetFusion were not rerun on our lists.
 - **MIST + PubChem-order fusion on the test lists.** This is not possible from the stored score bundles, which keep the target in the first column and do not preserve MassSpecGym's original candidate order. We have not added it.
 - **Novelty.** The Introduction now positions TwinCut against MetFusion (fusion of in silico fragmentation with library evidence), competitive fragmentation modelling (Allen et al. 2015), SIRIUS 4 and COSMIC. We narrow the claim to a learned, graph-conditioned rate per admissible single- or two-bond cut, fused listwise with fingerprint similarities and evaluated with interventions and a preregistered external comparison.
 
@@ -104,7 +121,7 @@ Below, the referee's points are summarised in italics, followed by our response 
 - **Abstract units and random-order expectation.** The Abstract and Results both use spectra. The 3.19% random-order expectation now sits next to the 4.34% uninformative-input result.
 - **Three single-cut numbers.** A one-line key now says which list and seed each one uses.
 - **49.05%.** Both values are correct and simply coincide: 0.490457 for stage 1 with frozen full-validation weights, and 0.490465 for MIST + two-cut on MIST-ranked lists. The text says so.
-- **Runtime.** Now in a table (Table 6), with a note that two-cut enumeration grows roughly with the square of the number of cuttable bonds.
+- **Runtime.** Now in a table (Table 7), with a note that two-cut enumeration grows roughly with the square of the number of cuttable bonds.
 - **Table 3.** Has the single-cut row and a test column. The caption explains the MassBank-PubChem dashes.
 - **Figure 7.** Unchanged.
 - **Three-cut result.** Removed from the Conclusions; it remains in Results as exploratory.
