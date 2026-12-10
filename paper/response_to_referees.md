@@ -126,4 +126,4 @@ Below, the referee's points are summarised in italics, followed by our response 
 - **Figure 7.** Unchanged.
 - **Three-cut result.** Removed from the Conclusions; it remains in Results as exploratory.
 - **Fresh-GNPS exclusion counts.** Not yet added.
-- **LLM disclosure.** The Acknowledgement now asks for the models to be named. The authors must fill this in.
+- **LLM disclosure.** The Acknowledgement now names the models used (Claude and ChatGPT).
