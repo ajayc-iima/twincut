@@ -77,7 +77,7 @@ def subscripts(formula):
 
 
 def molecule(ax, drawing, keep=None, cuts=(), bonds=(), halo=HALO, halo_lw=11,
-             cut_w=2.6, cut_mask=5.5, crop=False):
+             cut_w=2.6, cut_mask=5.5, crop=False, mask="white"):
     """Draw RDKit's bonds, stereochemistry and atom glyphs as native vector paths.
 
     With `keep`, the retained piece stays dark on a halo, the other atoms fade and each cut bond is crossed."""
@@ -127,12 +127,13 @@ def molecule(ax, drawing, keep=None, cuts=(), bonds=(), halo=HALO, halo_lw=11,
     for retained, lost in cuts:
         middle, along = xy[[retained, lost]].mean(axis=0), xy[lost] - xy[retained]
         across = np.stack([middle - .36*along[::-1]*[-1, 1], middle + .36*along[::-1]*[-1, 1]])
-        ax.plot(*across.T, color="white", lw=scale*cut_mask, solid_capstyle="butt", zorder=3)
+        ax.plot(*across.T, color=mask, lw=scale*cut_mask, solid_capstyle="butt", zorder=3)
         ax.plot(*across.T, color=ORANGE, lw=scale*cut_w, ls=(0, (1.6, 1)), zorder=4)
 
 
 def method(case):
-    height, low = 4.65, -.03
+    height, low = 4.68, -.06
+    ground = "#f4f7f8"
     fig = plt.figure(figsize=(W, height))
     ax = fig.add_axes([0, 0, 1, 1], xlim=(0, W), ylim=(low, low + height))
     ax.axis("off")
@@ -142,10 +143,17 @@ def method(case):
         ax.text(x, y, s, size=size, color=color, weight=weight, ha=ha, va=va, style=style, linespacing=1.2, zorder=6)
 
     def arrow(*points, color=INK, lw=.95):
-        """A line through the points with a head on the last segment."""
-        x, y = zip(*points)
-        ax.plot(x[:-1], y[:-1], color=color, lw=lw, zorder=3, solid_capstyle="butt", solid_joinstyle="miter")
-        ax.annotate("", xy=points[-1], xytext=points[-2], zorder=4,
+        """A line through the points, rounded at each corner, with a head on the last segment."""
+        points = [np.array(point, float) for point in points]
+        path, codes, start = [points[0]], [DrawingPath.MOVETO], points[0]
+        for before, corner, after in zip(points, points[1:], points[2:]):
+            enter = corner + .06*(before-corner)/np.linalg.norm(before-corner)
+            start = corner + .06*(after-corner)/np.linalg.norm(after-corner)
+            path += [enter, corner, start]
+            codes += [DrawingPath.LINETO, DrawingPath.CURVE3, DrawingPath.CURVE3]
+        if len(path) > 1:
+            ax.add_patch(PathPatch(DrawingPath(path, codes), fc="none", ec=color, lw=lw, capstyle="butt", zorder=3))
+        ax.annotate("", xy=points[-1], xytext=start, zorder=4,
                     arrowprops=dict(arrowstyle="-|>", color=color, lw=lw, shrinkA=0, shrinkB=0, mutation_scale=7))
 
     def inset(x, y, w, h):
@@ -180,6 +188,7 @@ def method(case):
             spec.vlines(mz[matched], 0, root[matched], color=ORANGE, lw=1.3, zorder=3)
             spec.set_xticks([])
             spec.plot(mz[pictured], root[pictured] + .13, marker="v", ms=3.6, color=ORANGE, mec="none", clip_on=False)
+        spec.patch.set_alpha(0)
         spec.set(xlim=(30, 172), ylim=(0, 1.04), yticks=[])
         for side in ("top", "right", "left"):
             spec.spines[side].set_visible(False)
@@ -201,7 +210,7 @@ def method(case):
     nodes = np.array(target["thumb"]["atom_xy"])
     nodes = (nodes - (nodes.min(axis=0) + nodes.max(axis=0))/2) * [.0037, -.0037]
 
-    def gnn(y, title, note, matched, pictured):
+    def gnn(y, title, note, layers, leave, matched, pictured):
         """One forward network: atoms exchange messages, each cut gets a rate, its mass is held against the peaks."""
         t(1.30, y+.62, title, 7.2, ORANGE, "bold")
         t(2.21 if len(note) > 9 else 2.07, y+.612, note, 6.0, MUTED)
@@ -211,9 +220,9 @@ def method(case):
                 ax.plot(*layer[[u, v]].T, color=ORANGE, lw=.8, zorder=2)
             for a, b in layer:
                 ax.add_patch(Circle((a, b), .022, fc=plt.cm.Oranges(.04+.22*k), ec=ORANGE, lw=.6, zorder=3))
-        caption(1.89, y-.42, "4 message-passing layers")
+        caption(1.89, y-.42, layers)
         arrow((2.44, y), (2.56, y), color=ORANGE)
-        arrow((4.00, y), (4.13, y), color=ORANGE)
+        arrow((leave, y), (4.15, y), color=ORANGE)
         neurons(4.22, (4, 3, 2), y, .15, .16, ORANGE)
         caption(4.36, y-.28, "rate of\neach cut")
         t(4.54, y+.60, "adduct,\ninstrument,\nenergy", 5.8, MUTED, ha="center")
@@ -225,9 +234,13 @@ def method(case):
     def cut(y, name, lines, h=.50):
         example = target["examples"][name]
         molecule(inset(2.56, y-h/2, .92, h), target["thumb"], example["atoms"], example["cut_bonds"],
-                 target["bonds"], halo="#eec0a6", halo_lw=13, cut_w=3.6, cut_mask=7.4, crop=True)
-        t(3.50, y, lines, 6.0, va="center")
+                 target["bonds"], halo="#eec0a6", halo_lw=13, cut_w=3.6, cut_mask=7.4, crop=True, mask=ground)
+        t(3.44, y, lines, 6.0, va="center")
 
+    # a pale ground groups each stage under its header
+    for left, right, bottom, top, color in ((1.22, 7.03, 2.075, 4.36, ground), (1.22, 5.86, -.05, 1.50, ground),
+                                            (5.98, 7.03, -.05, 1.50, "#eef6f4")):
+        ax.add_patch(Rectangle((left, bottom), right-left, top-bottom, fc=color, ec="none", zorder=0))
     chevron(.04, 1.17, 4.36, "Input", MUTED)
     chevron(1.22, 7.03, 4.36, "Stage 1: rank all candidates", INK)
     r1, r2, r3 = 3.78, 2.60, .74
@@ -252,7 +265,7 @@ def method(case):
         ax.add_patch(FancyBboxPatch((1.34, y-.068), .60, .136, boxstyle="round,pad=0,rounding_size=.068",
                                     fc=PALE, ec=BLUE, lw=.6, zorder=3))
         t(1.64, y-.003, label, 6.6 if "_" in label else 6.2, BLUE, ha="center", va="center")
-    caption(1.64, r1-.38, "peaks with formulas")
+    caption(1.64, r1-.38, "peak formulas")
     arrow((2.04, r1), (2.40, r1), color=BLUE)
     attention = np.array([[.9, .3, .1, .5], [.2, .8, .4, .6], [.1, .5, .9, .3], [.7, .4, .2, 1.]])
     shades = plt.matplotlib.colors.LinearSegmentedColormap.from_list("attention", [PALE, BLUE])
@@ -271,13 +284,13 @@ def method(case):
     arrow((4.52, r1), (4.72, r1), color=BLUE)
     t(5.05, r1, "fingerprint\nsimilarity", 6.0, BLUE, ha="center", va="center")
 
-    gnn(r2, "Single-cut GNN", "trained in this work, 3 seeds", single, target["examples"]["single"]["peak"])
-    cut(r2, "single", "single\ncut")
+    gnn(r2, "Single-cut GNN", "trained in this work, average of 3 runs", "4 message-passing layers", 3.92, single, target["examples"]["single"]["peak"])
+    cut(r2, "single", "single cut")
 
     # stage 1 fuses three scores into a ranked list that is cut at 32
     x = 5.60
-    for y in (r1, r2):
-        arrow((5.36, y), (x, y), (x, middle+(.125 if y == r1 else -.125)), color=BLUE if y == r1 else ORANGE)
+    arrow((x, r1), (x, middle+.125), color=BLUE)
+    arrow((5.36, r2), (x, r2), (x, middle-.125), color=ORANGE)
     total(x, middle)
     t(x-.05, r1-.23, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.8, BLUE, va="center", ha="right")
     t(x-.05, r2+.22, "$s_1$", 6.8, ORANGE, va="center", ha="right")
@@ -304,16 +317,17 @@ def method(case):
         ax.add_patch(Circle((.52, 1.14-step*10.1-.045*k), .009, fc="#8d9ca5", ec="none", zorder=3))
     caption(.52, .30, "32 candidates")
     arrow((.74, r3), (1.28, r3))
-    gnn(r3, "Two-cut GNN", "1 seed", either, target["examples"]["ring"]["peak"])
-    cut(r3+.50, "single", "single\ncut", .48)
-    cut(r3, "bridge", "two bridge\nbonds", .48)
-    cut(r3-.50, "ring", "two ring\nbonds", .48)
+    gnn(r3, "Two-cut GNN", "1 run", "4 message-passing layers,\nfine-tuned from stage 1", 4.06, either, target["examples"]["ring"]["peak"])
+    cut(r3+.50, "single", "single cut,\nas in stage 1", .48)
+    cut(r3, "bridge", "+ two bridge\n   bonds", .48)
+    cut(r3-.50, "ring", "+ two ring\n   bonds", .48)
+    ax.plot([4.02, 4.06, 4.06, 4.02], [r3+.62, r3+.62, r3-.62, r3-.62], color=ORANGE, lw=.8, zorder=3)
 
     # the fingerprint scores serve both stages
     over = 1.91
-    arrow((x, r1), (6.90, r1), (6.90, over), (x, over), (x, r3+.125), color=BLUE)
+    arrow((5.36, r1), (6.90, r1), (6.90, over), (x, over), (x, r3+.125), color=BLUE)
     dot(x, r1, BLUE)
-    t(6.25, over-.04, "same scores, rescaled", 6.0, BLUE, ha="center")
+    t(6.25, over-.04, "same MIST scores, rescaled", 6.0, BLUE, ha="center")
     arrow((5.36, r3), (x-.125, r3), color=ORANGE)
     total(x, r3)
     t(x-.05, r3+.40, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.8, BLUE, va="center", ha="right")
