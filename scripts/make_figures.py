@@ -277,7 +277,7 @@ def method(case):
     spectrum(.07, 1.16, .92, .40)
     caption(.53, .98, "spectrum")
     arrow((1.08, lane), (1.34, lane), color=BLUE)
-    for k, label in enumerate(("136.05", "108.06", "81.04", "precursor")):
+    for k, label in enumerate((r"$\mathrm{C_6H_6N_3O^+}$", r"$\mathrm{C_5H_6N_3^+}$", r"$\mathrm{C_4H_5N_2^+}$", "precursor")):
         y = lane + .255 - .17*k
         ax.add_patch(FancyBboxPatch((1.42, y-.06), .56, .12, boxstyle="round,pad=0,rounding_size=.06",
                                     fc=PALE, ec=BLUE, lw=.6, zorder=3))
@@ -300,7 +300,7 @@ def method(case):
     ax.plot([.05, 7.0], [.80, .80], color=GRID, lw=.6, ls=(0, (2, 2)))
     lane = .10
     t(.05, .73, "GNN", 7.4, ORANGE, "bold")
-    t(.40, .725, "trained here", 6.2, MUTED)
+    t(.40, .725, "trained in this work", 6.2, MUTED)
     molecule(inset(.03, lane-.25, .94, .54), target["small"], crop=True)
     caption(.50, -.28, "candidate")
     arrow((1.03, lane), (1.25, lane), color=ORANGE)
@@ -317,18 +317,21 @@ def method(case):
     caption(1.91, -.28, "four message-passing layers")
     arrow((2.53, lane), (2.68, lane), color=ORANGE)
 
-    for y, name, label, note in ((.35, "single", "single cut", r"$h\in\{-1,0,+1\}$"),
-                                 (-.07, "bridge", "two bridge bonds", r"$h\in\{-2,0,+2\}$"),
-                                 (-.49, "ring", "two ring bonds", r"$h\in\{-2,0,+2\}$")):
+    for y, name, label, note, used in (
+            (.35, "single", "single cut", r"$h\in\{-1,0,+1\}$", "stages 1 and 2"),
+            (-.07, "bridge", "two bridge bonds", r"$h\in\{-2,0,+2\}$", "stage 2 only"),
+            (-.49, "ring", "two ring bonds", r"$h\in\{-2,0,+2\}$", "stage 2 only")):
         example = target["examples"][name]
         molecule(inset(2.68, y, .80, .42), target["small"], example["atoms"], example["cut_bonds"],
                  target["bonds"], halo="#eec0a6", halo_lw=13, cut_w=3.8, cut_mask=7.8, crop=True)
-        t(3.48, y+.29, label, 6.2)
-        t(3.48, y+.175, note, 6.0, MUTED)
+        t(3.48, y+.345, label, 6.2)
+        t(3.48, y+.235, note, 6.0, MUTED)
+        t(3.48, y+.125, used, 6.0, ORANGE, "bold")
     arrow((4.24, lane), (4.40, lane), color=ORANGE)
     neurons(4.52, (5, 4, 3), lane, .145, .24, ORANGE)
     caption(4.76, -.28, "rate of each cut")
-    t(4.76, .68, "adduct, instrument,\nenergy", 6.2, MUTED, ha="center")
+    t(4.88, .70, "adduct, instrument,\nenergy", 6.2, MUTED, ha="center")
+    arrow((5.00, .46), (5.00, .31), color=MUTED, lw=.7)
     arrow((5.10, lane), (5.32, lane), color=ORANGE)
 
     ring = target["examples"]["ring"]
@@ -345,11 +348,12 @@ def method(case):
     win.tick_params(axis="x", labelsize=5.8, length=2, pad=1.1)
     for side in ("top", "right", "left"):
         win.spines[side].set_visible(False)
-    t(5.44, .66, f"piece\n{measured-error/1000:.4f}", 6.2, ORANGE)
-    t(6.70, .66, f"peak\n{measured:.4f}", 6.2, ha="right")
+    t(5.44, .66, f"ring-cut piece\n{measured-error/1000:.4f}", 6.2, ORANGE)
+    t(6.70, .66, f"measured\n{measured:.4f}", 6.2, ha="right")
     caption(6.07, -.28, "mass difference (mDa)")
-    arrow((6.78, lane), (6.90, lane), color=ORANGE)
-    t(6.93, lane, "$s$", 7.6, ORANGE, va="center")
+    arrow((6.76, lane), (6.96, lane), color=ORANGE)
+    t(6.85, lane+.075, "$s_1$, $s_2$", 6.6, ORANGE, ha="center", va="bottom")
+    win.text(-5*sigma+.5, 1.26, r"$\pm5\sigma$", fontsize=5.8, color=MUTED, va="top")
     save(fig, "fig1_method")
 
 
