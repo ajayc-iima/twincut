@@ -228,15 +228,11 @@ def method(case):
         t(x-.05, bottom+.17, label, 6.8, ORANGE, va="center", ha="right")
         t(x-.05, top-.16, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.2, BLUE, va="center", ha="right")
 
-    # stage 1 ends in a ranked list: the reference sits 8th, and the list is cut at 32
-    first, _, final = target["ranks"]
+    # stage 1 ends in a ranked list that is cut at 32
     x0, x1, y0, step = 3.50, 3.74, 3.40, .068
     arrow((left+.125, middle), (x0-.035, middle))
     for k in range(10):
-        ours = k + 1 == first
-        ax.add_patch(Rectangle((x0, y0-step*k), x1-x0, .042, fc=TEAL if ours else "#8d9ca5", ec="none", zorder=3))
-        if ours:
-            t(x0-.03, y0-step*k+.02, f"{first}th", 6.2, TEAL, "bold", ha="right", va="center")
+        ax.add_patch(Rectangle((x0, y0-step*k), x1-x0, .042, fc="#8d9ca5", ec="none", zorder=3))
     for k in range(3):
         ax.add_patch(Circle(((x0+x1)/2, y0-step*10.1-.045*k), .009, fc="#8d9ca5", ec="none", zorder=3))
     cut = y0 - step*10.1 - .155
@@ -248,7 +244,7 @@ def method(case):
     t(3.87, 3.34, "top 32", 6.4, weight="bold", va="center")
 
     arrow((right+.125, middle), (6.10, middle))
-    for rank, name, y, color in ((final, "target", 3.27, TEAL), (2, "rival", 2.50, MUTED)):
+    for rank, name, y, color in ((1, "target", 3.27, TEAL), (2, "rival", 2.50, MUTED)):
         molecule(inset(6.18, y, .83, .50), case["candidates"][name]["small"], crop=True)
         ax.add_patch(Circle((6.26, y+.59), .08, fc=color, ec="none", zorder=5))
         t(6.26, y+.587, str(rank), 6.4, "white", "bold", ha="center", va="center")
