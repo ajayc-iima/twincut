@@ -127,7 +127,7 @@ def molecule(ax, drawing, keep=None, cuts=(), bonds=(), halo=HALO, halo_lw=11,
 
 
 def method(case):
-    height, low = 4.20, .45
+    height, low = 5.05, -.48
     fig = plt.figure(figsize=(W, height))
     ax = fig.add_axes([0, 0, 1, 1], xlim=(0, W), ylim=(low, low + height))
     ax.axis("off")
@@ -252,44 +252,104 @@ def method(case):
     for y in (2.40, 2.33, 2.26):
         ax.add_patch(Circle((6.60, y), .014, fc=MUTED, ec="none", zorder=5))
 
-    # B: the cuts the networks allow, and how the ring-cut piece is compared with its measured peak
+    # B: the inside of both networks
     ax.plot([.04, 7.01], [2.09, 2.09], color=GRID, lw=.7)
-    heading(fig, .006, (2.02-low)/height, "B", "From a bond cut to a fragment score")
-    for x, name, title, note in (
-            (.03, "single", "Single cut", "one acyclic bond\n" r"$h\in\{-1,0,+1\}$"),
-            (1.49, "bridge", "Two bridge bonds", "keep the middle piece\n" r"$h\in\{-2,0,+2\}$"),
-            (2.95, "ring", "Two ring bonds", "keep either piece\n" r"$h\in\{-2,0,+2\}$")):
-        t(x+.70, 1.82, title, 7.0, weight="bold", ha="center")
+    heading(fig, .006, (2.02-low)/height, "B", "Inside the two networks")
+
+    def neurons(x, sizes, y, gap, dx, color):
+        """Fully connected layers drawn as columns of units."""
+        columns = [[(x+dx*k, y+gap*(m-(n-1)/2)) for m in range(n)] for k, n in enumerate(sizes)]
+        for a, b in zip(columns, columns[1:]):
+            for u in a:
+                for v in b:
+                    ax.plot(*zip(u, v), color=color, lw=.35, alpha=.45, zorder=2)
+        for column in columns:
+            for u in column:
+                ax.add_patch(Circle(u, .038, fc="white", ec=color, lw=.9, zorder=4))
+
+    def caption(x, y, text):
+        t(x, y, text, 6.2, MUTED, ha="center")
+
+    # MIST: peaks become tokens, the transformer relates them, and the output is a fingerprint
+    lane = 1.36
+    t(.05, 1.80, "MIST", 7.4, BLUE, "bold")
+    t(.42, 1.795, "pretrained, frozen", 6.2, MUTED)
+    spectrum(.07, 1.16, .92, .40)
+    caption(.53, .98, "spectrum")
+    arrow((1.08, lane), (1.34, lane), color=BLUE)
+    for k, label in enumerate(("136.05", "108.06", "81.04", "precursor")):
+        y = lane + .255 - .17*k
+        ax.add_patch(FancyBboxPatch((1.42, y-.06), .56, .12, boxstyle="round,pad=0,rounding_size=.06",
+                                    fc=PALE, ec=BLUE, lw=.6, zorder=3))
+        t(1.70, y-.003, label, 5.8, BLUE, ha="center", va="center")
+    caption(1.70, .98, "peaks with formulas")
+    arrow((2.06, lane), (2.32, lane), color=BLUE)
+    neurons(2.48, (5, 5, 5), lane, .145, .33, BLUE)
+    caption(2.81, .98, "transformer")
+    arrow((3.24, lane), (3.50, lane), color=BLUE)
+    for y, bits in ((lane+.11, predicted), (lane-.11, candidate)):
+        for k, bit in enumerate(bits):
+            ax.add_patch(Circle((3.66+.095*k, y), .038, fc=BLUE if bit else "white", ec=BLUE, lw=.6, zorder=3))
+    caption(4.18, lane+.31, "predicted fingerprint")
+    caption(4.18, lane-.21, "candidate fingerprint")
+    arrow((4.86, lane), (5.12, lane), color=BLUE)
+    t(5.22, lane+.19, "similarity to each candidate", 6.4)
+    t(5.22, lane+.03, r"balanced $s^{\mathrm{bal}}$, whitened $s^{\mathrm{wh}}$", 6.4, BLUE)
+
+    # GNN: atoms exchange messages, each allowed cut gets a rate, and its mass is held against the peaks
+    ax.plot([.05, 7.0], [.80, .80], color=GRID, lw=.6, ls=(0, (2, 2)))
+    lane = .10
+    t(.05, .73, "GNN", 7.4, ORANGE, "bold")
+    t(.40, .725, "trained here", 6.2, MUTED)
+    molecule(inset(.03, lane-.25, .94, .54), target["small"], crop=True)
+    caption(.50, -.28, "candidate")
+    arrow((1.03, lane), (1.25, lane), color=ORANGE)
+
+    nodes = np.array(target["small"]["atom_xy"])
+    nodes = (nodes - (nodes.min(axis=0) + nodes.max(axis=0))/2) * [.0039, -.0039]
+    for k in range(4):
+        layer = nodes + [1.58 + .62*(k % 2), lane + (.22 if k < 2 else -.16)]
+        t(1.30 + .62*(k % 2), lane + (.34 if k < 2 else -.04), str(k+1), 5.8, MUTED)
+        for u, v in target["bonds"]:
+            ax.plot(*layer[[u, v]].T, color=ORANGE, lw=.8, zorder=2)
+        for x, y in layer:
+            ax.add_patch(Circle((x, y), .023, fc=plt.cm.Oranges(.04+.22*k), ec=ORANGE, lw=.6, zorder=3))
+    caption(1.91, -.28, "four message-passing layers")
+    arrow((2.53, lane), (2.68, lane), color=ORANGE)
+
+    for y, name, label, note in ((.35, "single", "single cut", r"$h\in\{-1,0,+1\}$"),
+                                 (-.07, "bridge", "two bridge bonds", r"$h\in\{-2,0,+2\}$"),
+                                 (-.49, "ring", "two ring bonds", r"$h\in\{-2,0,+2\}$")):
         example = target["examples"][name]
-        molecule(inset(x+.05, .93, 1.30, .76), target["small"], example["atoms"], example["cut_bonds"],
-                 target["bonds"], halo="#eec0a6", halo_lw=13, cut_w=3.2, cut_mask=6.6, crop=True)
-        t(x+.70, .88, note, 6.4, MUTED, ha="center")
-        peak = example.get("mz")
-        t(x+.70, .65, f"matches peak $m/z$ {peak:.2f}" if peak else "matches no peak here", 6.4,
-          ORANGE if peak else MUTED, "bold" if peak else "normal", ha="center")
-    ax.annotate("", xy=(4.64, 1.30), xytext=(4.38, 1.30),
-                arrowprops=dict(arrowstyle="-|>", color=INK, lw=.95, shrinkA=0, shrinkB=0, mutation_scale=7))
+        molecule(inset(2.68, y, .80, .42), target["small"], example["atoms"], example["cut_bonds"],
+                 target["bonds"], halo="#eec0a6", halo_lw=13, cut_w=3.8, cut_mask=7.8, crop=True)
+        t(3.48, y+.29, label, 6.2)
+        t(3.48, y+.175, note, 6.0, MUTED)
+    arrow((4.24, lane), (4.40, lane), color=ORANGE)
+    neurons(4.52, (5, 4, 3), lane, .145, .24, ORANGE)
+    caption(4.76, -.28, "rate of each cut")
+    t(4.76, .68, "adduct, instrument,\nenergy", 6.2, MUTED, ha="center")
+    arrow((5.10, lane), (5.32, lane), color=ORANGE)
 
     ring = target["examples"]["ring"]
     measured, error = mz[ring["peak"]], ring["mass_error_mda"]
     sigma = 1000 * max(.0025, ring["mz"] * 12e-6)
-    t(5.86, 1.82, "Compare its mass with the peak", 7.0, weight="bold", ha="center")
-    win = inset(4.78, 1.14, 2.16, .56)
-    mass = np.linspace(-18, 18, 600)
+    win = inset(5.40, -.14, 1.34, .52)
+    mass = np.linspace(-15, 15, 600)
     curve = np.exp(-.5*((mass+error)/sigma)**2)
     win.axvspan(-5*sigma, 5*sigma, color=PEACH, lw=0, zorder=0)
     win.fill_between(mass, curve, color="#eec0a6", lw=0, zorder=1)
     win.plot(mass, curve, color=ORANGE, lw=1.1, zorder=3)
     win.vlines(0, 0, 1.16, color=INK, lw=1.2, zorder=4)
-    win.text(-5.2, .55, f"predicted\n{measured-error/1000:.4f}", size=6.2, color=ORANGE, ha="right", va="center")
-    win.text(5.2, .55, f"measured\n{measured:.4f}", size=6.2, ha="left", va="center")
-    win.text(-5*sigma+.4, 1.06, r"$\pm5\sigma$", size=6.2, color=MUTED, va="bottom")
-    win.set(xlim=(-18, 18), ylim=(0, 1.3), xticks=[-10, 0, 10], yticks=[])
+    win.set(xlim=(-15, 15), ylim=(0, 1.3), xticks=[-10, 0, 10], yticks=[])
     win.tick_params(axis="x", labelsize=5.8, length=2, pad=1.1)
     for side in ("top", "right", "left"):
         win.spines[side].set_visible(False)
-    win.set_xlabel("difference (mDa)", fontsize=6.2, labelpad=1)
-    t(5.86, .80, "fragment score $s$: intensity-weighted\nlog-likelihood over all peaks", 6.4, MUTED, ha="center")
+    t(5.44, .66, f"piece\n{measured-error/1000:.4f}", 6.2, ORANGE)
+    t(6.70, .66, f"peak\n{measured:.4f}", 6.2, ha="right")
+    caption(6.07, -.28, "mass difference (mDa)")
+    arrow((6.78, lane), (6.90, lane), color=ORANGE)
+    t(6.93, lane, "$s$", 7.6, ORANGE, va="center")
     save(fig, "fig1_method")
 
 

@@ -54,6 +54,32 @@ Reweighting validation spectra to the external joint distributions of precursor 
 \section{MassBank strata and collision energy}
 Within MassBank, the spectrum-weighted TwinCut--ensemble differences in the Orbitrap and Q-TOF strata and in every collision-energy bin have 95\% intervals that include zero; the molecule-weighted Q-TOF difference is $+3.10$ points (0.15 to 6.37). TwinCut falls to 34.3\% (ensemble 32.7\%) in the model's highest energy bin, which covers 45\% of MassBank spectra. Reading the MassBank energy strings (post hoc) shows that this bin mixes units: 667 of its spectra report normalised collision energy (\%), 253 report eV and 215 give no unit. Orbitrap records mostly report normalised energy, up to 180\%, and Q-TOF records mostly eV. On Orbitrap spectra with normalised energy, TwinCut scored 43.1\%, 58.3\% and 48.8\% for values below 31, 31 to 61 and 61 to 100, but 22.7\% at 100 and above (282 spectra, shortlist recall 66.0\%). On Q-TOF spectra in eV, Hit@1 fell from 52.4\% below 16~eV to 27.4\% at 51~eV and above. Orbitrap records in eV (91 spectra) scored 12.1\% and Q-TOF records without a unit (398) 30.4\%. The deficit was concentrated in high-energy and unit-ambiguous records, which the model's condition bins cannot represent. MassBank scored lower for every primary system, including MIST cosine (31.07\% against 38.49\% on validation), so the deficit is not specific to the forward expert.
 
+\section{Dependence on list length}
+As a direct test of list dependence (post hoc), we recomputed the balanced and whitened similarities on nested sub-lists of 1,000 seeded 256-candidate validation queries that retained the target. With 64, 16 or 5 candidates for stage~1, the top candidate was unchanged in 96.4\%, 95.5\% and 96.7\% of queries, and Hit@1 within the sub-list fell by 1.30, 2.40 and 2.70 points relative to ranking the same sub-list by its full-list scores. Within the stage-2 shortlist, sub-lists of 16, 8 and 5 changed the top candidate in 5.1\% to 6.0\% of queries and Hit@1 by $-0.5$ to $-2.7$ points; median Kendall $\tau$ was 0.90 to 1.0.
+
+\section{Computation time}
+\begin{table}[h]
+\centering
+\caption{Mean CPU time per query (Snapdragon X Plus, Windows ARM64, four threads; 100 validation queries with on average 144 candidates in stage 1 and 29 in stage 2; 10 for MIST). Stage-2 mass matching was not timed. Fusion was timed over the stored test-list scores. $^a$ Over three seeds, from the encoding time of all 570,481 validation candidates. $^b$ Per candidate.}
+\label{tab:runtime}
+\small
+\begin{tabular}{lr}
+\toprule
+Step & Time \\
+\midrule
+MIST inference & 28 ms \\
+Stage 1, single cut, 3 seeds & 48 ms \\
+Stage 2, two cut & 18 ms \\
+Fusion, both stages & 0.03 ms \\
+Total, inputs cached & about 94 ms \\
+\midrule
+Single-cut encoding$^a$ & about 140 ms \\
+Enumeration, single cut$^b$ & 2 ms \\
+Enumeration, two cut$^b$ & 70 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Attention variant}
 The attention variant (279,842 parameters) adds two-bond tokens, a two-layer transformer over Fourier-encoded peaks that biases each peak's hypothesis logits and gates its weight, and a learned mass-error kernel normalised over $\pm5\sigma$; it starts from the frozen single-cut network and uses the same training recipe. Its full specification is in the repository.
 
