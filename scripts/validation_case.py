@@ -32,7 +32,7 @@ def draw(mol, small=False):
     pen.drawOptions().useBWAtomPalette()
     pen.drawOptions().clearBackground = False
     if small:
-        pen.drawOptions().fixedFontSize = 9
+        pen.drawOptions().fixedFontSize = 14
         pen.drawOptions().bondLineWidth = 1.3
     rdMolDraw2D.PrepareAndDrawMolecule(pen, mol)
     pen.FinishDrawing()

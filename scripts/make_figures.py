@@ -90,7 +90,7 @@ def molecule(ax, drawing, keep=None, cuts=(), bonds=(), halo=HALO, halo_lw=11,
     scale = min(ax.bbox.width/width, ax.bbox.height/height) * 72 / ax.figure.dpi
     xy = np.array(drawing["atom_xy"])
     if crop:
-        (left, upper), (right, lower) = xy.min(axis=0) - [34, 18], xy.max(axis=0) + [34, 18]
+        (left, upper), (right, lower) = xy.min(axis=0) - [27, 14], xy.max(axis=0) + [27, 14]
         ax.set(xlim=(left, right), ylim=(lower, upper))
         scale = min(ax.bbox.width/(right-left), ax.bbox.height/(lower-upper)) * 72 / ax.figure.dpi
     if keep is not None:
@@ -197,8 +197,8 @@ def method(case):
     t(.05, 4.09, "measured spectrum", 6.4, MUTED)
     spectrum(.07, 3.46, .98, .50)
     t(.05, 3.24, "up to 256 candidates", 6.4, MUTED)
-    for y, name in ((2.69, "target"), (2.22, "rival")):
-        molecule(inset(.08, y, .94, .46), case["candidates"][name]["small"], crop=True)
+    for y, name in ((2.67, "target"), (2.17, "rival")):
+        molecule(inset(.10, y, .92, .49), case["candidates"][name]["small"], crop=True)
 
     ax.plot([1.27, 1.27], [bottom, top], color=INK, lw=.85, zorder=3)
     arrow((1.10, top), (1.44, top))
@@ -231,12 +231,12 @@ def method(case):
         t(x+.05, top-.16, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.2, BLUE, va="center")
     arrow((5.955, middle), (6.16, middle))
 
-    for rank, name, y, color in ((1, "target", 3.42, TEAL), (2, "rival", 2.66, MUTED)):
-        molecule(inset(6.27, y, .76, .46), case["candidates"][name]["small"], crop=True)
-        ax.add_patch(Circle((6.28, y+.52), .08, fc=color, ec="none", zorder=5))
-        t(6.28, y+.517, str(rank), 6.4, "white", "bold", ha="center", va="center")
+    for rank, name, y, color in ((1, "target", 3.35, TEAL), (2, "rival", 2.58, MUTED)):
+        molecule(inset(6.20, y, .83, .50), case["candidates"][name]["small"], crop=True)
+        ax.add_patch(Circle((6.28, y+.59), .08, fc=color, ec="none", zorder=5))
+        t(6.28, y+.587, str(rank), 6.4, "white", "bold", ha="center", va="center")
     t(6.41, 3.94, "reference", 6.2, TEAL, "bold", va="center")
-    for y in (2.56, 2.49, 2.42):
+    for y in (2.48, 2.41, 2.34):
         ax.add_patch(Circle((6.65, y), .014, fc=MUTED, ec="none", zorder=5))
 
     # B: the cuts the networks allow, and how one peak is scored against them
