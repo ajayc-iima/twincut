@@ -132,7 +132,7 @@ def molecule(ax, drawing, keep=None, cuts=(), bonds=(), halo=HALO, halo_lw=11,
 
 
 def method(case):
-    height, low = 4.68, -.06
+    height, low = 5.15, -.53
     ground = "#f4f7f8"
     fig = plt.figure(figsize=(W, height))
     ax = fig.add_axes([0, 0, 1, 1], xlim=(0, W), ylim=(low, low + height))
@@ -204,8 +204,8 @@ def method(case):
             for u in column:
                 ax.add_patch(Circle(u, .036, fc="white", ec=color, lw=.85, zorder=4))
 
-    def caption(x, y, text, color=MUTED):
-        t(x, y, text, 6.0, color, ha="center")
+    def caption(x, y, text, size=6.0):
+        t(x, y, text, size, MUTED, ha="center")
 
     nodes = np.array(target["thumb"]["atom_xy"])
     nodes = (nodes - (nodes.min(axis=0) + nodes.max(axis=0))/2) * [.0037, -.0037]
@@ -213,7 +213,7 @@ def method(case):
     def gnn(y, title, note, layers, leave, matched, pictured):
         """One forward network: atoms exchange messages, each cut gets a rate, its mass is held against the peaks."""
         t(1.30, y+.62, title, 7.2, ORANGE, "bold")
-        t(2.21 if len(note) > 9 else 2.07, y+.612, note, 6.0, MUTED)
+        t(*((2.21, y+.612) if title.startswith("Single") else (1.30, y+.50)), note, 6.0, MUTED)
         for k in range(4):
             layer = nodes + [1.60 + .58*(k % 2), y + (.17 if k < 2 else -.19)]
             for u, v in target["bonds"]:
@@ -229,7 +229,7 @@ def method(case):
         arrow((4.54, y+.28), (4.54, y+.135), color=MUTED, lw=.7)
         arrow((4.61, y), (4.73, y), color=ORANGE)
         spectrum(4.76, y-.24, .56, .50, matched, pictured)
-        caption(5.04, y-.28, f"{matched.sum()} of {len(mz)}\npeaks matched")
+        caption(5.04, y-.28, f"{matched.sum()} of {len(mz)} peaks\nwithin $5\\sigma$")
 
     def cut(y, name, lines, h=.50):
         example = target["examples"][name]
@@ -248,8 +248,9 @@ def method(case):
 
     # input: the spectrum and the candidates go to both experts
     t(.05, 4.27, "measured spectrum", 6.4, MUTED)
-    spectrum(.07, 3.60, .92, .50)
-    t(.05, 3.20, "up to 256 candidates", 6.4, MUTED)
+    spectrum(.07, 3.66, .92, .45)
+    caption(.53, 3.44, r"$\mathrm{C_{12}H_{11}N_3O_2}$, $\mathrm{[M{+}H]^+}$", 6.6)
+    t(.05, 3.22, "up to 256 candidates", 6.4, MUTED)
     for y, name in ((2.57, "target"), (2.06, "rival")):
         molecule(inset(.06, y, .94, .50), case["candidates"][name]["thumb"], crop=True)
     ax.plot([1.13, 1.13], [r2, r1], color=INK, lw=.95, zorder=3)
@@ -259,7 +260,7 @@ def method(case):
 
     # MIST: peaks become formula tokens, the transformer relates them, and the output is a fingerprint
     t(1.30, 4.27, "MIST", 7.2, BLUE, "bold")
-    t(1.64, 4.262, "pretrained transformer, frozen", 6.0, MUTED)
+    t(1.64, 4.262, "frozen transformer, 72.3 M parameters", 6.0, MUTED)
     for k, label in enumerate((r"$\mathrm{C_6H_6N_3O^+}$", r"$\mathrm{C_5H_6N_3^+}$", r"$\mathrm{C_4H_5N_2^+}$", "precursor")):
         y = r1 + .2475 - .165*k
         ax.add_patch(FancyBboxPatch((1.34, y-.068), .60, .136, boxstyle="round,pad=0,rounding_size=.068",
@@ -284,8 +285,8 @@ def method(case):
     arrow((4.52, r1), (4.72, r1), color=BLUE)
     t(5.05, r1, "fingerprint\nsimilarity", 6.0, BLUE, ha="center", va="center")
 
-    gnn(r2, "Single-cut GNN", "trained in this work, average of 3 runs", "4 message-passing layers", 3.92, single, target["examples"]["single"]["peak"])
-    cut(r2, "single", "single cut")
+    gnn(r2, "Single-cut GNN", "0.18 M parameters, average of 3 runs", "4 message-passing layers", 3.92, single, target["examples"]["single"]["peak"])
+    cut(r2, "single", "single cut\n0 or ±1 H")
 
     # stage 1 fuses three scores into a ranked list that is cut at 32
     x = 5.60
@@ -294,6 +295,7 @@ def method(case):
     total(x, middle)
     t(x-.05, r1-.23, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.8, BLUE, va="center", ha="right")
     t(x-.05, r2+.22, "$s_1$", 6.8, ORANGE, va="center", ha="right")
+    t(x-.16, middle, "6 fitted\nweights", 6.0, MUTED, ha="right", va="center")
     x0, x1, y0, step = 5.94, 6.18, 3.58, .068
     arrow((x+.125, middle), (x0-.035, middle))
     for k in range(10):
@@ -307,6 +309,8 @@ def method(case):
     ax.plot([x1+.04, x1+.08, x1+.08, x1+.04], [y0+.04, y0+.04, edge+.04, edge+.04], color=INK, lw=.8, zorder=3)
     t(x1+.13, middle+.09, "top 32", 6.4, weight="bold", va="bottom")
 
+    caption((x0+x1)/2, 2.42, "dropped")
+
     # the 32 best start the second row, where a network with two-bond cuts replaces the first one
     back = 2.01
     arrow((x1+.08, middle), (6.36, middle), (6.36, back), (.52, back), (.52, 1.24))
@@ -315,12 +319,12 @@ def method(case):
         ax.add_patch(Rectangle((.40, 1.14-step*k), .24, .042, fc="#8d9ca5", ec="none", zorder=3))
     for k in range(3):
         ax.add_patch(Circle((.52, 1.14-step*10.1-.045*k), .009, fc="#8d9ca5", ec="none", zorder=3))
-    caption(.52, .30, "32 candidates")
+    caption(.52, .30, "32 candidates,\nsame spectrum")
     arrow((.74, r3), (1.28, r3))
-    gnn(r3, "Two-cut GNN", "1 run", "4 message-passing layers,\nfine-tuned from stage 1", 4.06, either, target["examples"]["ring"]["peak"])
+    gnn(r3, "Two-cut GNN", "0.21 M parameters", "4 message-passing layers,\nfine-tuned from stage 1", 4.06, either, target["examples"]["ring"]["peak"])
     cut(r3+.50, "single", "single cut,\nas in stage 1", .48)
-    cut(r3, "bridge", "+ two bridge\n   bonds", .48)
-    cut(r3-.50, "ring", "+ two ring\n   bonds", .48)
+    cut(r3, "bridge", "+ two bridge\nbonds\n0 or ±2 H", .48)
+    cut(r3-.50, "ring", "+ two ring\nbonds\n0 or ±2 H", .48)
     ax.plot([4.02, 4.06, 4.06, 4.02], [r3+.62, r3+.62, r3-.62, r3-.62], color=ORANGE, lw=.8, zorder=3)
 
     # the fingerprint scores serve both stages
@@ -330,6 +334,7 @@ def method(case):
     t(6.25, over-.04, "same MIST scores, rescaled", 6.0, BLUE, ha="center")
     arrow((5.36, r3), (x-.125, r3), color=ORANGE)
     total(x, r3)
+    caption(x, r3-.16, "6 fitted\nweights")
     t(x-.05, r3+.40, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.8, BLUE, va="center", ha="right")
     t(5.41, r3+.10, "$s_2$", 6.8, ORANGE, va="center", ha="center")
 
@@ -340,6 +345,16 @@ def method(case):
         ax.add_patch(Circle((6.12, y+.52), .075, fc=color, ec="none", zorder=5))
         t(6.12, y+.517, str(rank), 6.2, "white", "bold", ha="center", va="center")
     t(6.24, 1.32, "reference", 6.2, TEAL, "bold", va="center")
+
+    # what each part learned from
+    ax.plot([.04, 7.03], [-.11, -.11], color=GRID, lw=.6)
+    chevron(.04, 1.17, -.43, "Training", MUTED)
+    for x, title, body, color in (
+            (1.30, "MIST", "MassSpecGym training spectra and\nspectra simulated for 4 million molecules", BLUE),
+            (3.14, "GNNs", "22,721 MassSpecGym training molecules,\nranked against same-formula candidates", ORANGE),
+            (5.22, "Fitted weights", "MassSpecGym validation spectra,\nfrozen for test and external sets", INK)):
+        t(x, -.16, title, 6.8, color, "bold")
+        t(x, -.28, body, 6.0, MUTED)
     save(fig, "fig1_method")
 
 
