@@ -37,7 +37,7 @@ def stage2_frozen(b, w, f, top, sodium):
 
 
 def blind_mist(split_pool, split_valid, fingerprints):
-    """MIST channels with the posterior set to each list's bit frequencies (spectrum-independent terms only)."""
+    """MIST channels without the spectrum: balanced list-only term; whitened with the all-candidate bit mean as p."""
     bal = np.full(split_valid.shape, -np.inf, np.float32)
     whi = bal.copy()
     groups = {}

@@ -612,7 +612,7 @@ def case(record):
         grid(spectrum, "y")
         one, two = sum(cand["single_match"]), sum(cand["additional_two_cut_match"])
         near = sum(abs(p["mass_error_sigma"]) <= TIGHT for p in cand["pieces"])
-        fig.text(.263+off, .455, f"Matches within 5σ: {one} single-cut, {two} two-cut · {near} pieces within {TIGHT}σ",
+        fig.text(.263+off, .455, f"Matches within 5σ: {one} single-cut, {two} two-cut · {near} peaks within {TIGHT}σ",
                  ha="center", size=7.1)
         fig.text(.03+off, .418, "Admissible pieces matching the labelled peaks", size=7.6, weight="bold", va="top")
         cells = [pieces[i] for i in letters if i in pieces and abs(pieces[i]["mass_error_sigma"]) <= TIGHT]

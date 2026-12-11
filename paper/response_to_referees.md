@@ -103,7 +103,7 @@ Below, the referee's points are summarised in italics, followed by our response 
 
 - **Molecule-weighted test results** are added: TwinCut 62.95%, stage 1 57.17%, MIST cosine 41.64%.
 - **Test ensemble.** No per-spectrum test outcomes were archived for the ensemble or the seven-transform head (`reference/comparison_outcomes.npz`). Rebuilding the ensemble on the test lists would be a further look at a spent fold, so we explain the omission in Tables 3 and 5.
-- **Tie convention.** This is now defined in Methods. On the test lists it affects one query, half a hit.
+- **Tie convention.** This is now defined in Methods. On the test lists it affects one query, an 18-way tie (one hit against 1/18).
 - **H1 by similarity.** The H1 effect is now stratified by maximum Tanimoto to training molecules and earlier external targets. The gain concentrates below 0.5 (+4.94 per molecule, 3.05 to 6.82). It is +1.45 (−0.15 to 3.10) from 0.5 to 0.8, and near zero above 0.8.
 - **Table 4.** Not split. Its footnotes already give collision-energy handling and the tie convention.
 

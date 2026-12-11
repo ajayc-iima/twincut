@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,url}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thepage}{S\arabic{page}}
+\setlength{\parskip}{4pt}
+\title{Supporting Information\\[6pt]\large TwinCut combines fingerprint prediction with learned graph-cut rates for candidate ranking from tandem mass spectra}
+\author{Aayushi Chatterji and Ajay Choudhary}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Cohort construction}
+All external cohorts use the filters in the main text. Candidate lists were permuted with a fixed seed (2612). MassBank decoys were drawn with seed 2611. The earlier and fresh GNPS samples used seeds 2613 and 2614. Removing targets found in MIST's augmentation set was the last step; every query was scored, and only the primary set is reported.
+\begin{table}[h]
+\centering
+\caption{Queries before and after removing targets in MIST's augmentation set. MassBank kept its 107 overlapping molecules (379 spectra), as registered.}
+\begin{tabular}{lrrr}
+\toprule
+Cohort & Scored queries & Primary spectra & Primary molecules \\
+\midrule
+MassBank & 2,536 & 2,536 & 492 \\
+GNPS & 5,822 & 5,162 & 1,777 \\
+GNPS, fresh & 5,653 & 5,074 & 1,771 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Exclusion was by exact connectivity (first InChIKey block). Close fingerprint neighbours of the training molecules remain, including pairs with Morgan Tanimoto similarity 1.0.
+
+\section{MIST version and input}
+The checkpoint is \path{mist_msg_aug.ckpt} (Zenodo 10.5281/zenodo.23303289) with the \path{coleygroup/MIST} code at commit \texttt{48e339b}. The SHA-256 digest of the checkpoint is
+
+\noindent{\footnotesize\texttt{9f251d772f68315ba6fe2dc75a3b2e1ec477d3f41ffbeaf5143749157b67b177}.}
+
+\noindent As a check on padding, we predicted 40 validation spectra of mixed length one at a time and in batches of 48; the largest difference in any bit probability was $6\times10^{-6}$. MIST's input drops peaks with non-positive intensity or $m/z$ above the precursor plus 1; the remaining steps are in the main text.
+
+\section{Spectrum controls}
+\begin{itemize}
+\item \textbf{Uninformative input, entire pipeline.} The balanced channel is $-\sum_b f_{ib}\operatorname{logit}q_b$, the whitened channel uses the clipped all-candidate bit mean as $p$, and all forward scores are zero. The shortlist is rebuilt. Hit@1 is 4.34\% on test (random order over full lists 3.19\%) and 5.56\% on validation (3.63\%).
+\item \textbf{Uninformative input, fixed shortlist.} The same channels rerank the shortlist chosen with the measured spectrum. Hit@1 is 12.09\% on test and 12.99\% on validation.
+\item \textbf{Donor, fixed shortlist.} MIST's posterior is the donor's, including the donor's precursor formula and instrument. The forward model receives the donor's peaks and keeps the query's precursor mass and acquisition condition. The absolute precursor difference has median 0.03~Da and 95th percentile 2.0~Da on test.
+\item \textbf{Random order on the fixed shortlist.} The expected Hit@1 is 4.76\% on test when queries that lost the reference count as zero. The archived field \path{chance_within_shortlist} (5.18\%) omits that condition and should not be used.
+\end{itemize}
+
+\section{GLACIER in stage 2}
+Predictions used the checkpoint \path{checkpoints/glacier/msg_ce_completed.ckpt} of the \path{msms-models} repository. The similarity is one minus the sparse entropy distance between the 100 highest predicted bins and the measured spectrum. For fitting on validation, 116 candidates in 105 spectra had no GLACIER score, because they lay in tie-broken boundary positions of the shortlist; they were dropped from every system's fitting lists, and none was a reference. No external candidate was dropped.
+
+\section{Validation reweighted to the external cohorts}
+Reweighting validation spectra to the external joint distributions of precursor mass and list length yielded 56.57\% for the MassBank weights and 55.91\% for fresh GNPS, versus 51.22\% before reweighting. Including instrument class and collision-energy bin gives 50.13\% for TwinCut and 52.78\% for the ensemble under MassBank weights (68.7\% of MassBank's weight covered), still nine points above MassBank's 40.89\%. Because every GNPS collision energy is unrecorded, the corresponding GNPS weights select validation spectra without a recorded energy (91.9\% and 92.3\% of the earlier and fresh GNPS weight covered); under them TwinCut scored 40.47\% and 41.12\% and the ensemble 44.10\% and 44.78\%. With instrument and energy included, the reweighted validation therefore favours the ensemble, unlike the observed GNPS cohorts. With 500 bootstrap resamples over both validation and external molecules, the instrument-and-energy reweighting gave TwinCut 50.13\% (43.0 to 59.6) under MassBank weights, 40.47\% (29.9 to 55.1) under GNPS weights and 41.12\% (28.0 to 56.9) under fresh-GNPS weights, with Kish effective sample sizes of 282, 122 and 119 validation spectra. The mass-and-length weights had effective sizes of 214 (MassBank), 1,393 (GNPS) and 1,366 (fresh GNPS), and under MassBank weights gave 56.57\% (49.0 to 61.5). Under the GNPS weights the reweighted TwinCut--ensemble difference was $-3.63$ points ($-7.4$ to $-0.2$), opposite in sign to the observed GNPS result; the weights rest on few effective spectra.
+
+\section{MassBank strata and collision energy}
+Within MassBank, the spectrum-weighted TwinCut--ensemble differences in the Orbitrap and Q-TOF strata and in every collision-energy bin have 95\% intervals that include zero; the molecule-weighted Q-TOF difference is $+3.10$ points (0.15 to 6.37). TwinCut falls to 34.3\% (ensemble 32.7\%) in the model's highest energy bin, which covers 45\% of MassBank spectra. Reading the MassBank energy strings (post hoc) shows that this bin mixes units: 667 of its spectra report normalised collision energy (\%), 253 report eV and 215 give no unit. Orbitrap records mostly report normalised energy, up to 180\%, and Q-TOF records mostly eV. On Orbitrap spectra with normalised energy, TwinCut scored 43.1\%, 58.3\% and 48.8\% for values below 31, 31 to 61 and 61 to 100, but 22.7\% at 100 and above (282 spectra, shortlist recall 66.0\%). On Q-TOF spectra in eV, Hit@1 fell from 52.4\% below 16~eV to 27.4\% at 51~eV and above. Orbitrap records in eV (91 spectra) scored 12.1\% and Q-TOF records without a unit (398) 30.4\%. The deficit was concentrated in high-energy and unit-ambiguous records, which the model's condition bins cannot represent. MassBank scored lower for every primary system, including MIST cosine (31.07\% against 38.49\% on validation), so the deficit is not specific to the forward expert.
+
+\section{Attention variant}
+The attention variant (279,842 parameters) adds two-bond tokens, a two-layer transformer over Fourier-encoded peaks that biases each peak's hypothesis logits and gates its weight, and a learned mass-error kernel normalised over $\pm5\sigma$; it starts from the frozen single-cut network and uses the same training recipe. Its full specification is in the repository.
+
+
+\section{Archived files and registrations}
+{\raggedright The folder \path{development_snapshot/} (upstream commit \texttt{797b4ab}) archives the additional ensemble channels and their checkpoints; its entry point is \path{stack_v2.py}, and \path{ensemble_freeze.json} holds its frozen rule. Standalone GLACIER scores are in \path{reference/}. The first external protocol and result are upstream commits \texttt{768e63d} and \texttt{87cfeea}, and the second are \texttt{5e306ab} and \texttt{354c431}; verbatim files and written timestamps are in \path{results/external_looks/}. \path{results/PREREGISTRATIONS.md} lists all registrations, post hoc analyses and SHA-256 digests.\par}
+
+\end{document}

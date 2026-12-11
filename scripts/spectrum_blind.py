@@ -1,8 +1,9 @@
 """How much accuracy can the cascade reach without the spectrum? Validation only.
 
 Both MIST similarities contain a term that depends only on the candidate list: -sum_b f_b logit q_b (balanced) and
--<f, f>_K (whitened). With an uninformative spectrum (MIST posterior equal to the list's bit frequencies, so that the
-spectrum terms vanish, and no peaks for the forward model) the frozen cascade can rank only on those terms. This script
+-<f, f>_K (whitened). The control keeps only candidate-list information: the balanced channel is its list-only term
+(logit p = 0), the whitened channel gets the clipped all-candidate bit mean as p (it centres on the distinct-fingerprint
+mean, so a small residual can remain), and every forward score is 0. This script
 runs that spectrum-blind cascade, and also the published leaderboard's spectrum-blind references are quoted in the
 paper. Writes results/spectrum_blind.json.
 """

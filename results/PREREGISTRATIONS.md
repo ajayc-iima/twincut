@@ -71,6 +71,11 @@ model, a fusion weight or a registered result, and none is confirmatory. The pap
 | Fresh GNPS, GNPS, MassBank | Precursor-mass and list-length distributions used to reweight validation | `scripts/review2_checks.py`, `results/review2_checks.json` (`reweighting`) | `265e64d` |
 | Fresh GNPS, GNPS, MassBank | Hit@1 re-tabulation, target similarity to training molecules, covariate distributions for reweighting validation; MassBank instrument and collision-energy strata | `scripts/review3_checks.py`, `results/review3_checks.json` | this commit |
 
+In `test_fold_controls.json` the field `chance_within_shortlist` (5.18%) does not zero the queries that lost the
+reference; the corrected value is 4.76% (`test_chance` in `review2_checks.json`). The registration there describes the
+uninformative input as list bit frequencies for both MIST channels; the code sets the balanced channel to its
+list-only term instead. The file is kept as committed.
+
 `results/review2_checks.json` was regenerated in `9ba98cb`, when the cascade was re-validated; its test-list values did not change.
 
 ## Analyses added for the referee report of 9 December 2026
