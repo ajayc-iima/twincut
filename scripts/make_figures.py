@@ -206,22 +206,22 @@ def method(case):
         dot(1.25, y)
 
     # fingerprint expert: the predicted bits above one candidate's bits
-    t(1.46, 3.98, "Fingerprint similarity", 7.2, BLUE, "bold")
+    t(1.46, 3.98, "MIST fingerprint similarity", 7.2, BLUE, "bold")
     predicted = np.array([1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1])
     candidate = np.array([1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0])
     for y, label, bits in ((3.61, "predicted", predicted), (3.41, "candidate", candidate)):
         t(1.46, y+.05, label, 6.2, MUTED, va="center")
         for k, bit in enumerate(bits):
             ax.add_patch(Circle((2.03+.077*k, y+.05), .031, fc=BLUE if bit else "white", ec=BLUE, lw=.55, zorder=3))
-    network(1.46, "Single-cut network", f"{single.sum()} of {len(mz)} peaks matched", "single", single)
-    network(4.06, "Two-cut network", f"{either.sum()} of {len(mz)} peaks matched", "ring", either)
+    network(1.46, "Single-cut GNN", f"{single.sum()} of {len(mz)} peaks matched", "single", single)
+    network(4.06, "Two-cut GNN", f"{either.sum()} of {len(mz)} peaks matched", "ring", either)
 
     # the fingerprint scores serve both stages
     left, right = 3.21, 5.80
     arrow((2.98, top), (right, top), (right, middle+.125), color=BLUE)
     arrow((left, top), (left, middle+.125), color=BLUE)
     dot(left, top, BLUE)
-    t(4.88, top+.05, "same fingerprint scores,\nrescaled within the 32", 6.4, BLUE, ha="center", va="bottom")
+    t(4.88, top+.05, "same MIST scores,\nrescaled within the 32", 6.4, BLUE, ha="center", va="bottom")
     for x, start, label in ((left, 3.00, "$s_1$"), (right, 5.60, "$s_2$")):
         arrow((start, bottom), (x, bottom), (x, middle-.125), color=ORANGE)
         total(x, middle)
