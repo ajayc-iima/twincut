@@ -77,7 +77,7 @@ def subscripts(formula):
 
 
 def molecule(ax, drawing, keep=None, cuts=(), bonds=(), halo=HALO, halo_lw=11,
-             cut_w=2.6, cut_mask=5.5):
+             cut_w=2.6, cut_mask=5.5, crop=False):
     """Draw RDKit's bonds, stereochemistry and atom glyphs as native vector paths.
 
     With `keep`, the retained piece stays dark on a halo, the other atoms fade and each cut bond is crossed."""
@@ -89,6 +89,10 @@ def molecule(ax, drawing, keep=None, cuts=(), bonds=(), halo=HALO, halo_lw=11,
     ax.axis("off")
     scale = min(ax.bbox.width/width, ax.bbox.height/height) * 72 / ax.figure.dpi
     xy = np.array(drawing["atom_xy"])
+    if crop:
+        (left, upper), (right, lower) = xy.min(axis=0) - [34, 18], xy.max(axis=0) + [34, 18]
+        ax.set(xlim=(left, right), ylim=(lower, upper))
+        scale = min(ax.bbox.width/(right-left), ax.bbox.height/(lower-upper)) * 72 / ax.figure.dpi
     if keep is not None:
         keep = set(keep)
         for u, v in bonds:
@@ -174,84 +178,83 @@ def method(case):
             spec.spines[side].set_visible(False)
 
     def network(x, title, note, cut, matched):
-        t(x, 3.20, title, 7.0, ORANGE, "bold")
+        t(x, 3.13, title, 7.2, ORANGE, "bold")
         example = target["examples"][cut]
-        molecule(inset(x-.06, 2.60, .86, .50), target["small"], example["atoms"], example["cut_bonds"],
-                 target["bonds"], halo="#eec0a6", halo_lw=13, cut_w=4, cut_mask=8)
-        spectrum(x+.88, 2.63, .62, .42, matched)
-        t(x, 2.55, note, 6.2, MUTED)
+        molecule(inset(x, 2.42, .98, .56), target["small"], example["atoms"], example["cut_bonds"],
+                 target["bonds"], halo="#eec0a6", halo_lw=13, cut_w=3.6, cut_mask=7.4, crop=True)
+        spectrum(x+1.04, 2.46, .60, .50, matched)
+        t(x+1.64, 2.40, note, 6.2, MUTED, ha="right")
 
     # A: the two inputs feed both experts, whose scores are added at each stage
     heading(fig, .006, .988, "A", "TwinCut inference")
-    top, bottom, middle = 3.66, 2.82, 3.24
-    column(.05, 1.06, "Input")
-    column(1.46, 3.52, "Stage 1: all candidates")
-    column(3.92, 5.88, "Stage 2: top 32")
-    column(6.14, 7.01, "Final ranking")
+    top, bottom, middle = 3.62, 2.72, 3.17
+    column(.05, 1.10, "Input")
+    column(1.48, 3.62, "Stage 1: all candidates")
+    column(3.94, 5.98, "Stage 2: top 32")
+    column(6.20, 7.01, "Ranking")
 
-    t(.05, 4.09, "spectrum", 6.4, MUTED)
-    spectrum(.07, 3.50, .95, .50)
-    t(.05, 3.27, "candidates", 6.4, MUTED)
-    molecule(inset(.02, 2.70, .54, .42), target["small"])
-    molecule(inset(.55, 2.70, .50, .42), case["candidates"]["rival"]["small"])
-    t(.05, 2.66, "up to 256,\nsame formula", 6.2, MUTED)
+    t(.05, 4.09, "measured spectrum", 6.4, MUTED)
+    spectrum(.07, 3.46, .98, .50)
+    t(.05, 3.24, "up to 256 candidates", 6.4, MUTED)
+    for y, name in ((2.69, "target"), (2.22, "rival")):
+        molecule(inset(.08, y, .94, .46), case["candidates"][name]["small"], crop=True)
 
-    ax.plot([1.24, 1.24], [bottom, top], color=INK, lw=.85, zorder=3)
-    arrow((1.06, top), (1.42, top))
-    arrow((1.06, bottom), (1.42, bottom))
-    dot(1.24, top)
-    dot(1.24, bottom)
+    ax.plot([1.27, 1.27], [bottom, top], color=INK, lw=.85, zorder=3)
+    arrow((1.10, top), (1.44, top))
+    arrow((1.10, bottom), (1.44, bottom))
+    dot(1.27, top)
+    dot(1.27, bottom)
 
-    # fingerprint expert: the predicted bits beside one candidate's bits
-    t(1.46, 4.08, "Fingerprint similarity", 7.0, BLUE, "bold")
+    # fingerprint expert: the predicted bits above one candidate's bits
+    t(1.48, 4.06, "Fingerprint similarity", 7.2, BLUE, "bold")
     predicted = np.array([1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1])
     candidate = np.array([1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0])
-    for y, label, bits in ((3.70, "MIST", predicted), (3.53, "candidate", candidate)):
-        t(1.46, y+.045, label, 6.2, MUTED, va="center")
+    for y, label, bits in ((3.67, "predicted", predicted), (3.47, "candidate", candidate)):
+        t(1.48, y+.05, label, 6.2, MUTED, va="center")
         for k, bit in enumerate(bits):
-            ax.add_patch(Rectangle((1.98+.085*k, y), .075, .09, fc=BLUE if bit else "white", ec=BLUE, lw=.45, zorder=3))
-    network(1.46, "Single-cut network", f"{single.sum()} of {len(mz)} peaks matched", "single", single)
-    network(3.92, "Two-cut network", f"{either.sum()} of {len(mz)} peaks matched", "ring", either)
+            ax.add_patch(Circle((2.07+.091*k, y+.05), .036, fc=BLUE if bit else "white", ec=BLUE, lw=.55, zorder=3))
+    network(1.48, "Single-cut network", f"{single.sum()} of {len(mz)} peaks matched", "single", single)
+    network(3.94, "Two-cut network", f"{either.sum()} of {len(mz)} peaks matched", "ring", either)
 
     # the fingerprint scores serve both stages; the top 32 go to the second network
-    arrow((3.04, top), (5.74, top), (5.74, middle+.135))
-    arrow((3.36, top), (3.36, middle+.135))
-    dot(3.36, top)
-    t(4.55, top+.05, "same fingerprint scores,\nrescaled within the 32", 6.4, BLUE, ha="center", va="bottom")
-    arrow((3.495, middle), (3.72, middle), (3.72, bottom), (3.88, bottom))
-    t(3.74, middle+.02, "top 32", 6.4, ORANGE, "bold", va="bottom")
-    for x, start, label in ((3.36, 3.02, "$s_1$"), (5.74, 5.48, "$s_2$")):
-        arrow((start, bottom), (x, bottom), (x, middle-.135))
+    arrow((3.16, top), (5.82, top), (5.82, middle+.135))
+    arrow((3.42, top), (3.42, middle+.135))
+    dot(3.42, top)
+    t(4.96, top+.05, "same fingerprint scores,\nrescaled within the 32", 6.4, BLUE, ha="center", va="bottom")
+    arrow((3.555, middle), (3.74, middle), (3.74, bottom), (3.90, bottom))
+    t(3.76, middle+.03, "top 32", 6.4, ORANGE, "bold", va="bottom")
+    for x, label in ((3.42, "$s_1$"), (5.82, "$s_2$")):
+        arrow((x-.24, bottom), (x, bottom), (x, middle-.135))
         total(x, middle)
-        t(x+.05, bottom+.11, label, 6.8, va="center")
-        t(x+.05, top-.15, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.2, va="center")
-    arrow((5.875, middle), (6.10, middle))
+        t(x+.05, bottom+.13, label, 6.8, va="center")
+        t(x+.05, top-.16, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.2, va="center")
+    arrow((5.955, middle), (6.16, middle))
 
-    for rank, name, y, color in ((1, "target", 3.46, TEAL), (2, "rival", 2.78, MUTED)):
-        molecule(inset(6.24, y, .78, .54), case["candidates"][name]["small"])
-        ax.add_patch(Circle((6.22, y+.47), .08, fc=color, ec="none", zorder=5))
-        t(6.22, y+.467, str(rank), 6.4, "white", "bold", ha="center", va="center")
-    t(6.63, 3.47, "reference", 6.2, TEAL, "bold", ha="center")
-    for y in (2.69, 2.62, 2.55):
-        ax.add_patch(Circle((6.63, y), .014, fc=MUTED, ec="none", zorder=5))
+    for rank, name, y, color in ((1, "target", 3.42, TEAL), (2, "rival", 2.66, MUTED)):
+        molecule(inset(6.27, y, .76, .46), case["candidates"][name]["small"], crop=True)
+        ax.add_patch(Circle((6.28, y+.52), .08, fc=color, ec="none", zorder=5))
+        t(6.28, y+.517, str(rank), 6.4, "white", "bold", ha="center", va="center")
+    t(6.41, 3.94, "reference", 6.2, TEAL, "bold", va="center")
+    for y in (2.56, 2.49, 2.42):
+        ax.add_patch(Circle((6.65, y), .014, fc=MUTED, ec="none", zorder=5))
 
     # B: the cuts the networks allow, and how one peak is scored against them
-    ax.plot([.04, 7.01], [2.28, 2.28], color=GRID, lw=.7)
-    heading(fig, .006, (2.20-low)/height, "B", "From a bond cut to a fragment score")
+    ax.plot([.04, 7.01], [2.12, 2.12], color=GRID, lw=.7)
+    heading(fig, .006, (2.05-low)/height, "B", "From a bond cut to a fragment score")
     for x, name, title, note in (
             (.05, "single", "Single cut", "one acyclic bond\n" r"$h\in\{-1,0,+1\}$"),
             (1.56, "bridge", "Two bridge bonds", "keep the middle piece\n" r"$h\in\{-2,0,+2\}$"),
             (3.07, "ring", "Two ring bonds", "keep either piece\n" r"$h\in\{-2,0,+2\}$")):
-        t(x+.70, 1.96, title, 7.0, weight="bold", ha="center")
+        t(x+.70, 1.82, title, 7.0, weight="bold", ha="center")
         example = target["examples"][name]
-        molecule(inset(x, .90, 1.40, .95), target["small"], example["atoms"], example["cut_bonds"],
-                 target["bonds"], halo="#eec0a6", halo_lw=13, cut_w=3.2, cut_mask=6.6)
+        molecule(inset(x+.05, .90, 1.30, .76), target["small"], example["atoms"], example["cut_bonds"],
+                 target["bonds"], halo="#eec0a6", halo_lw=13, cut_w=3.2, cut_mask=6.6, crop=True)
         t(x+.70, .82, note, 6.4, MUTED, ha="center")
-    ax.annotate("", xy=(4.80, 1.38), xytext=(4.56, 1.38),
+    ax.annotate("", xy=(4.80, 1.28), xytext=(4.54, 1.28),
                 arrowprops=dict(arrowstyle="-|>", color=INK, lw=.85, shrinkA=0, shrinkB=0, mutation_scale=7))
 
-    t(5.93, 1.96, "One peak, all allowed masses", 7.0, weight="bold", ha="center")
-    win = inset(4.90, 1.12, 2.06, .68)
+    t(5.93, 1.82, "One peak, all allowed masses", 7.0, weight="bold", ha="center")
+    win = inset(4.90, 1.06, 2.06, .64)
     mass = np.linspace(-8, 8, 500)
     parts = [h*np.exp(-.5*((mass-m)/.72)**2) for m, h in ((-2.5, .45), (-.3, 1.0), (2.1, .52))]
     peak = sum(parts).max()
@@ -265,7 +268,7 @@ def method(case):
     win.set(xlim=(-8, 8), ylim=(0, 1.28), xticks=[], yticks=[])
     for side in ("top", "right", "left"):
         win.spines[side].set_visible(False)
-    win.set_xlabel(r"mass error ($\sigma$)", fontsize=6.2, labelpad=1)
+    win.set_xlabel(r"mass error ($\sigma$)", fontsize=6.2, labelpad=2)
     t(5.93, .82, "fragment score $s$: intensity-weighted\nlog-likelihood over all peaks", 6.4, MUTED, ha="center")
     save(fig, "fig1_method")
 
