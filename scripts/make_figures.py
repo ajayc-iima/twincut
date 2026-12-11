@@ -21,13 +21,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from twoexpert import paths
 
 INK, MUTED, GRID = "#1a2f3b", "#495e69", "#dce4e6"
-BLUE, TEAL, ORANGE = "#205680", "#076e6a", "#a34824"
+BLUE, TEAL, ORANGE = "#1f5c9e", "#12876a", "#a34824"  # MIST, TwinCut, graph networks
 PALE, PEACH = "#e8f2f4", "#f9eee6"
 FADE, HALO = "#b3bec4", "#f3d5c3"
 UNMATCHED, PALE_BLUE, PALE_ORANGE = "#89969c", "#a9c1d6", "#e2b9a5"
 COHORTS = ("Validation", "MassBank", "GNPS", "Fresh GNPS")
-EXTERNAL = (("massbank", "MassBank", MUTED, "s"), ("gnps", "GNPS", ORANGE, "^"),
-            ("gnps_fresh", "Fresh GNPS", TEAL, "o"))
+EXTERNAL = (("massbank", "MassBank", "#7a4b94", "s"), ("gnps", "GNPS", "#b5830f", "^"),
+            ("gnps_fresh", "Fresh GNPS", INK, "o"))
 W = 7.05
 FROZEN, TRAIN, FIXED = "#2f5f8f", "#a34824", "#5d7079"
 EQUATION, CARD = "#334b57", "#eef6f6"
@@ -77,7 +77,7 @@ def subscripts(formula):
 
 
 def molecule(ax, drawing, keep=None, cuts=(), bonds=(), halo=HALO, halo_lw=11,
-             cut_w=2.6, cut_mask=5.5, crop=False, mask="white"):
+             cut_w=2.6, cut_mask=5.5, crop=False, mask="white", pad=5):
     """Draw RDKit's bonds, stereochemistry and atom glyphs as native vector paths.
 
     With `keep`, the retained piece stays dark on a halo, the other atoms fade and each cut bond is crossed."""
@@ -95,7 +95,7 @@ def molecule(ax, drawing, keep=None, cuts=(), bonds=(), halo=HALO, halo_lw=11,
             pen = RecordingPen()
             parse_path(element.attrib["d"], pen)
             outline += [point for _, args in pen.value for point in args]
-        (left, upper), (right, lower) = np.min(outline, axis=0) - 5, np.max(outline, axis=0) + 5
+        (left, upper), (right, lower) = np.min(outline, axis=0) - pad, np.max(outline, axis=0) + pad
         ax.set(xlim=(left, right), ylim=(lower, upper))
         scale = min(ax.bbox.width/(right-left), ax.bbox.height/(lower-upper)) * 72 / ax.figure.dpi
     if keep is not None:
@@ -358,146 +358,188 @@ def method(case):
     save(fig, "fig1_method")
 
 
-def accuracy(t):
-    fig = plt.figure(figsize=(W, 2.55))
-    blocks = [t["validation"], *(t["external"][k] for k, *_ in EXTERNAL)]
-    model = "Two-expert cascade (12 weights)"
-    methods = [("MIST cosine (published scoring)", "MIST cosine", MUTED, "s"),
-               ("40-weight ensemble", "Ensemble", ORANGE, "^"), (model, "TwinCut", BLUE, "o")]
-    a = fig.add_axes([.145, .255, .337, .625])
-    b = fig.add_axes([.545, .255, .425, .625])
-    heading(fig, .012, .985, "A", "First-ranked structures")
-    heading(fig, .513, .985, "B", "Where the reference finished")
-    pos = np.arange(4)[::-1]
-    for (name, label, color, marker), off in zip(methods, [.205, 0, -.205]):
+def accuracy(t, fold, stage1_test):
+    """Hit@1 of every primary system, and where the reference finished, on all five sets."""
+    height = 3.12
+    fig = plt.figure(figsize=(W, height))
+    model, plain = "Two-expert cascade (12 weights)", "MIST cosine (published scoring)"
+    tested = {"systems": {model: fold["systems"]["two-expert cascade (12 weights)"]["tie_credited"],
+                          plain: fold["systems"]["MIST cosine"]["tie_credited"], "Stage 1 (6 weights)": stage1_test},
+              "shortlist_recall": fold["shortlist_recall"], "spectra": fold["spectra"]}
+    blocks = [t["validation"], tested, *(t["external"][k] for k, *_ in EXTERNAL)]
+    methods = [(plain, "MIST alone", BLUE, "s", BLUE), ("Stage 1 (6 weights)", "stage 1 only", TEAL, "D", "white"),
+               ("40-weight ensemble", "ensemble", MUTED, "^", MUTED), (model, "TwinCut", TEAL, "o", TEAL)]
+    a = fig.add_axes([.163, .235, .365, .665])
+    b = fig.add_axes([.588, .235, .385, .665])
+    heading(fig, .012, .985, "A", "Reference ranked first")
+    heading(fig, .556, .985, "B", "Where the reference finished")
+    pos = np.arange(5)[::-1]
+    for (name, _, color, marker, fill), off in zip(methods, [.27, .09, -.09, -.27]):
         for i, block in enumerate(blocks):
+            if name not in block["systems"]:
+                continue
             s = block["systems"][name]
             lo, hi = np.array(s["top1_ci"]) * 100
             y = pos[i] + off
             a.hlines(y, lo, hi, color=color, lw=1.0)
-            a.plot(100 * s["top1"], y, marker, ms=4.1, color=color)
+            a.plot(100 * s["top1"], y, marker, ms=4.0, color=color, mfc=fill, mew=.9)
+            if name == model:
+                a.text(hi+.5, y, f"{100*s['top1']:.1f}", size=7.2, weight="bold", va="center")
     hit = 100 * np.array([block["systems"][model]["top1"] for block in blocks])
     reach = 100 * np.array([block["shortlist_recall"] for block in blocks])
-    left = np.zeros(4)
-    palette = [BLUE, "#90b3c3", "#e4e9e9"]
+    left = np.zeros(5)
+    palette = [TEAL, "#a9d3c6", "#e4e9e9"]
     for width, color, fg in zip((hit, reach-hit, 100-reach), palette, ("white", INK, INK)):
-        b.barh(pos, width, left=left, height=.56, color=color, edgecolor="white", lw=.6)
+        b.barh(pos, width, left=left, height=.58, color=color, edgecolor="white", lw=.9)
         for x, extent, y in zip(left, width, pos):
-            b.text(x + extent/2, y, f"{extent:.1f}", ha="center", va="center", fontsize=7.6, color=fg)
+            b.text(x + extent/2, y, f"{extent:.1f}", ha="center", va="center", fontsize=7.4, color=fg)
         left += width
-    a.set(yticks=pos, yticklabels=COHORTS, xlim=(24, 58), xticks=[25, 35, 45, 55], xlabel="Hit@1 per spectrum (%)")
+    a.set(yticks=[], xlim=(24, 64), xticks=[30, 40, 50, 60], xlabel="Hit@1 per spectrum (%)")
+    for y, name, block in zip(pos, ("Validation", "Test", "MassBank", "GNPS", "Fresh GNPS"), blocks):
+        a.annotate(name, (0, y), (-5, 5), xycoords=("axes fraction", "data"), textcoords="offset points",
+                   ha="right", va="center", size=8.3)
+        a.annotate(f"{block['spectra']:,} spectra", (0, y), (-5, -5), xycoords=("axes fraction", "data"),
+                   textcoords="offset points", ha="right", va="center", size=6.6, color=MUTED)
     b.set(yticks=[], xlim=(0, 100), xticks=[0, 25, 50, 75, 100], xlabel="Share of spectra (%)")
     for ax in (a, b):
-        ax.set_ylim(-.53, 3.53)
+        ax.set_ylim(-.53, 4.53)
         ax.spines["left"].set_visible(False)
-        ax.tick_params(axis="y", length=0)
         grid(ax, "x")
-    fig.legend(handles=[key(n, c, m, "") for _, n, c, m in methods], loc="lower left",
-               bbox_to_anchor=(.007, -.016), ncol=3, columnspacing=.9, handletextpad=.25)
+    for y in (.5, 1.5, 2.5, 3.5):
+        a.axhline(y, color=GRID, lw=.65)
+    fig.legend(handles=[key(n, c, m, "", f) for _, n, c, m, f in methods], loc="lower left",
+               bbox_to_anchor=(.03, -.022), ncol=4, columnspacing=.9, handletextpad=.1, fontsize=7.4)
     fig.legend(handles=[Rectangle((0, 0), 1, 1, color=c, label=n) for c, n in zip(
-        palette, ("Rank 1", "Other finalist", "Outside shortlist"))], loc="lower left",
-        bbox_to_anchor=(.506, -.016), ncol=3, columnspacing=.8, handlelength=1, handletextpad=.35)
+        palette, ("ranked first", "2nd to 32nd", "dropped in stage 1"))], loc="lower right",
+        bbox_to_anchor=(.99, -.022), ncol=3, columnspacing=.9, handlelength=.9, handletextpad=.35, fontsize=7.4)
     save(fig, "fig2_accuracy")
 
 
 def contrasts(t, fresh):
-    fig = plt.figure(figsize=(W, 2.62))
-    a = fig.add_axes([.234, .185, .40, .665])
+    fig = plt.figure(figsize=(W, 2.95))
+    bottom, tall = .165, .70
+    a = fig.add_axes([.278, bottom, .358, tall])
+    a.patch.set_visible(False)
     rows = [t["validation"]["contrasts"]["cascade - ensemble"]]
     rows.extend(t["external"][k]["contrasts"]["cascade - ensemble"] for k in ("massbank", "gnps"))
     rows.extend([t["pooled"]["Two-expert cascade (12 weights) - 40-weight ensemble"],
                  fresh["hypotheses"]["H1 (primary)"]])
-    labels = ["Validation", "MassBank", "GNPS", "MassBank + GNPS", "Fresh GNPS\n(confirmatory)"]
+    sizes = [t["validation"], t["external"]["massbank"], t["external"]["gnps"],
+             t["pooled"]["Two-expert cascade (12 weights) - 40-weight ensemble"], t["external"]["gnps_fresh"]]
+    labels = ["Validation", "MassBank", "GNPS", "MassBank + GNPS", "Fresh GNPS (confirmatory)"]
+    a.axvspan(0, 5.4, color="#eef6f3", zorder=-2)
+    a.axhspan(-.5, .5, color="#d9ece5", zorder=-1)
     a.axvline(0, color=INK, lw=.9)
-    a.axhspan(-.50, .49, color=PALE, zorder=-1)
     # the first external protocol required the per-spectrum lower bound to stay above -1 on both cohorts
     a.plot([-1, -1], [1.5, 3.5], color=MUTED, lw=.9, ls=(0, (1, 1.6)))
-    a.text(-1, 3.50, "−1 margin", size=6.6, color=MUTED, ha="center", va="bottom")
-    fig.text(.012, .985, "Paired change in Hit@1 from the 40-weight ensemble to TwinCut",
-             size=9.2, weight="bold", va="top")
-    cols = [.752, .917]
-    styles = [(MUTED, "s", "white"), (BLUE, "o", BLUE)]
-    for x, name, (color, marker, fill) in zip(cols, ["Per spectrum", "Per molecule"], styles):
-        fig.text(x+.012, .878, name, color=color, weight="bold", ha="center", fontsize=7.9)
-        fig.add_artist(Line2D([x-.062], [.892], marker=marker, color=color, mfc=fill, ms=4.5,
+    a.text(-1.07, 2.5, "registered\nmargin", size=6.4, color=MUTED, ha="right", va="center", linespacing=1.05)
+    fig.text(.012, .985, "TwinCut minus the 40-weight ensemble, paired difference in Hit@1", size=9.0, weight="bold", va="top")
+    a.annotate("ensemble better", (0, 1), (-5, 4), xycoords=("data", "axes fraction"), textcoords="offset points",
+               size=7.0, color=MUTED, ha="right")
+    a.annotate("TwinCut better", (0, 1), (5, 4), xycoords=("data", "axes fraction"), textcoords="offset points",
+               size=7.0, color=TEAL, ha="left", weight="bold")
+    cols = [.737, .909]
+    styles = [(MUTED, "s", "white"), (TEAL, "o", TEAL)]
+    for x, name, (color, marker, fill) in zip(cols, ["per spectrum", "per molecule"], styles):
+        fig.text(x+.012, bottom+tall+.022, name, weight="bold", ha="center", fontsize=7.6)
+        fig.add_artist(Line2D([x-.062], [bottom+tall+.035], marker=marker, color=color, mfc=fill, ms=4.5,
                               transform=fig.transFigure))
-    for i, row in enumerate(rows):
+    for i, (row, size) in enumerate(zip(rows, sizes)):
         y = 4 - i
         spec = row if i != 4 else row["per_spectrum"]
+        a.annotate(labels[i], (0, y), (-6, 5), xycoords=("axes fraction", "data"), textcoords="offset points", ha="right",
+                   va="center", size=8.1, weight="bold" if i == 4 else "normal")
+        a.annotate(f"{size['spectra']:,} spectra, {size['molecules']:,} molecules", (0, y), (-6, -5.5), ha="right",
+                   xycoords=("axes fraction", "data"), textcoords="offset points", va="center", size=6.4, color=MUTED)
         for j, (d, ci) in enumerate(((spec["diff"], spec["ci"]), (row["diff_macro"], row["ci_macro"]))):
-            value = d * 100
             lo, hi = np.array(ci) * 100
-            cy = y + (.15 if j == 0 else -.15)
+            cy = y + (.16 if j == 0 else -.16)
             color, marker, fill = styles[j]
-            a.hlines(cy, lo, hi, color=color, lw=1.1)
-            a.plot(value, cy, marker, color=color, ms=4.5, mfc=fill)
-            fy = .185 + .665 * (y + .56) / 5.12
-            fig.text(cols[j], fy, minus(f"{value:+.2f} [{lo:.2f}, {hi:.2f}]"),
-                     ha="center", va="center", fontsize=7.0,
-                     weight="bold" if (i == 4 and j == 1) else "normal")
-    a.set(yticks=range(5), yticklabels=labels[::-1], ylim=(-.56, 4.56), xlim=(-2.25, 5.1),
-          xticks=[-2, 0, 2, 4], xlabel="Difference (percentage points)")
-    a.tick_params(axis="y", length=0)
+            a.hlines(cy, lo, hi, color=color, lw=1.2)
+            a.plot(d*100, cy, marker, color=color, ms=4.7, mfc=fill)
+            fig.text(cols[j], bottom + tall*(y + .5)/5, minus(f"{d*100:+.2f} [{lo:.2f}, {hi:.2f}]"),
+                     ha="center", va="center", fontsize=7.2, weight="bold" if (i == 4 and j == 1) else "normal")
+    for y in (.5, 1.5, 2.5, 3.5):
+        fig.add_artist(Line2D([.012, .995], [bottom + tall*(y+.5)/5]*2, color=GRID, lw=.65, transform=fig.transFigure, zorder=-3))
+    a.set(yticks=[], ylim=(-.5, 4.5), xlim=(-2.7, 5.4), xticks=[-2, 0, 2, 4], xlabel="Difference (percentage points)")
     a.spines["left"].set_visible(False)
-    grid(a, "x")
     save(fig, "fig3_vs_stack")
 
 
 def controls(val, test, fixed):
-    fig = plt.figure(figsize=(W, 2.72))
+    """Hit@1 when the measured spectrum is replaced for one or both experts; bars on one shared scale."""
+    fig = plt.figure(figsize=(W, 2.5))
     va, te = val["swap"]["arms"], test["arms"]
-    blocks = [(va, ["matched", "forward expert only", "MIST only", "both experts read the donor spectrum"], "validation"),
-              (te, ["matched", "swap_forward_only", "swap_mist_only", "swap_both"], "test")]
-    cmap = LinearSegmentedColormap.from_list("hits", ["#f2f5f2", "#b2cfce", "#5894a5", "#174b70"])
-    norm = Normalize(0, 60)
-    for i, (block, keys, cohort) in enumerate(blocks):
-        x = [.135, .615][i]
-        ax = fig.add_axes([x, .33, .355, .535])
-        heading(fig, [.012, .513][i], .985, "AB"[i], ["Validation", "MassSpecGym test"][i])
-        values = np.array([100 * block[k]["top1"] for k in keys]).reshape(2, 2)
-        ax.imshow(values, cmap=cmap, norm=norm, aspect="auto")
-        for (y, j), value in np.ndenumerate(values):
-            ax.text(j, y, f"{value:.2f}%", color="white" if value >= 35 else INK,
-                    ha="center", va="center", fontsize=11, weight="bold")
-        ax.axhline(.5, color="white", lw=1.8)
-        ax.axvline(.5, color="white", lw=1.8)
-        ax.set(xticks=[0, 1], xticklabels=["Matched", "Donor"], yticks=[0, 1], yticklabels=["Matched", "Donor"],
-               xlabel="Forward model input", ylabel="MIST input")
-        ax.tick_params(length=0)
-        for spine in ax.spines.values():
-            spine.set_visible(False)
-        fig.text(x+.1775, .096, f"Same shortlists · uninformative input {100*fixed[cohort]:.2f}%",
-                 ha="center", size=6.9, color=MUTED)
-        fig.text(x+.1775, .052, f"Random ordering {100*fixed[cohort+'_chance']:.2f}%",
-                 ha="center", size=6.9, color=MUTED)
+    rows = [("both", "matched", "matched", TEAL), ("GNN only", "MIST only", "swap_mist_only", ORANGE),
+            ("MIST only", "forward expert only", "swap_forward_only", BLUE),
+            ("neither", "both experts read the donor spectrum", "swap_both", MUTED)]
+    pos = [5, 4, 3, 2, .75, -.15]
+    for i, (block, cohort, title) in enumerate(((va, "validation", "Validation"), (te, "test", "MassSpecGym test"))):
+        ax = fig.add_axes([[.152, .622][i], .17, .372, .70])
+        heading(fig, [.012, .568][i], .985, "AB"[i], title)
+        for y, row in zip(pos, rows):
+            arm = block[row[1+i]]
+            value = 100 * arm["top1"]
+            ax.barh(y, value, height=.62, color=row[3])
+            ax.text(value+1, y, f"{value:.1f}", va="center", size=7.8, weight="bold")
+            if y != 5:
+                d, (lo, hi) = arm["minus_matched"]["diff"], arm["minus_matched"]["ci"]
+                ax.text(106, y, minus(f"{100*d:+.1f} [{100*lo:.1f}, {100*hi:.1f}]"), va="center", ha="right", size=7.0)
+        for y, value in zip(pos[4:], (fixed[cohort], fixed[cohort + "_chance"])):
+            ax.barh(y, 100*value, height=.50, facecolor="white", edgecolor=MUTED, lw=.7, hatch="//////")
+            ax.text(100*value+1, y, f"{100*value:.1f}", va="center", size=7.8)
+        ax.text(106, 5, "change [95% CI]", va="center", ha="right", size=7.0, color=MUTED)
+        ax.axhline(1.37, color=GRID, lw=.8)
+        ax.set(xlim=(0, 106), ylim=(-.6, 5.5), xticks=[0, 20, 40, 60], xlabel="Hit@1 (%)", yticks=[])
+        ax.xaxis.set_label_coords(30/106, -.135)
+        grid(ax, "x")
+        if i == 0:
+            names = [r[0] for r in rows] + ["no spectrum", "random order"]
+            for y, name in zip(pos, names):
+                ax.annotate(name, (0, y), (-5, 0), xycoords=("axes fraction", "data"), textcoords="offset points",
+                            ha="right", va="center", size=8.0)
+            ax.annotate("right spectrum to", (0, 1), (-5, 1), xycoords="axes fraction", textcoords="offset points",
+                        ha="right", va="bottom", size=6.8, color=MUTED)
     save(fig, "fig4_spectrum_swap")
 
 
 def selective(s):
-    fig = plt.figure(figsize=(W, 2.86))
-    a = fig.add_axes([.094, .275, .366, .585])
-    b = fig.add_axes([.607, .275, .362, .585])
-    heading(fig, .012, .988, "A", "Accuracy at a given coverage")
-    heading(fig, .52, .988, "B", "Confidence calibration")
+    fig = plt.figure(figsize=(W, 2.95))
+    a = fig.add_axes([.083, .165, .385, .715])
+    b = fig.add_axes([.598, .375, .375, .505])
+    c = fig.add_axes([.598, .165, .375, .135])
+    heading(fig, .012, .988, "A", "Keeping only confident answers")
+    heading(fig, .527, .988, "B", "Confidence against accuracy")
     b.plot([0, 100], [0, 100], lw=.9, color=MUTED, ls=(0, (3, 3)))
-    fills = {"massbank": "white", "gnps": "white", "gnps_fresh": TEAL}
-    for dataset, name, color, marker in EXTERNAL:
+    b.text(40, 49, "perfect", size=6.8, color=MUTED, rotation=36, ha="center", va="center")
+    b.text(97, 12, "below the line:\noverconfident", size=6.8, color=MUTED, ha="right", va="center", linespacing=1.1)
+    for k, (dataset, name, color, marker) in enumerate(EXTERNAL):
         r = s[dataset]
+        fill = color if dataset == "gnps_fresh" else "white"
         items = sorted(r["accuracy_at_coverage"].items(), key=lambda it: float(it[0]))
-        a.plot([float(k)*100 for k, _ in items], [v*100 for _, v in items], color=color,
-               marker=marker, ms=3.7, lw=1.0, mfc=fills[dataset])
+        a.plot([float(k)*100 for k, _ in items], [v*100 for _, v in items], color=color, marker=marker, ms=3.9,
+               lw=1.1, mfc=fill, label=name)
         bins = r["reliability"]
         b.plot([v["mean_confidence"]*100 for v in bins], [v["hit1"]*100 for v in bins],
-               color=color, marker=marker, ms=4.6, lw=1, mfc=fills[dataset])
-    a.set(xlim=(0, 103), ylim=(35, 102), xticks=[0, 25, 50, 75, 100], yticks=[40, 60, 80, 100],
-          xlabel="Coverage (% of spectra retained)", ylabel="Hit@1 among retained (%)")
-    b.set(xlim=(0, 100), ylim=(0, 100), xticks=[0, 25, 50, 75, 100], yticks=[0, 25, 50, 75, 100],
-          xlabel="Mean confidence in bin (%)", ylabel="Observed Hit@1 in bin (%)")
-    for ax in (a, b):
-        grid(ax, "both")
-    handles = [key(label, c, m, fill=fills[d]) for d, label, c, m in EXTERNAL]
-    handles.append(Line2D([], [], color=MUTED, ls=(0, (3, 3)), lw=1, label="Perfect calibration"))
-    fig.legend(handles=handles, ncol=4, loc="lower center", bbox_to_anchor=(.5, -.008))
+               color=color, marker=marker, ms=4.4, lw=1.1, mfc=fill)
+        total = sum(v["spectra"] for v in bins)
+        c.bar([20*v["bin"] + 5.0 + 5*k for v in bins], [100*v["spectra"]/total for v in bins], width=4.3, color=color)
+    half = s["gnps_fresh"]["accuracy_at_coverage"]
+    for at in ("0.20", "0.50", "1.00"):
+        a.annotate(f"{100*half[at]:.1f}", (100*float(at), 100*half[at]), (4, 6), textcoords="offset points", size=7.4,
+                   weight="bold", ha="left" if at != "1.00" else "center")
+    a.set(xlim=(0, 107), ylim=(35, 103), xticks=[0, 25, 50, 75, 100], yticks=[40, 60, 80, 100],
+          xlabel="Spectra kept, most confident first (%)", ylabel="Hit@1 among those kept (%)")
+    b.set(xlim=(0, 100), ylim=(0, 100), xticks=[0, 20, 40, 60, 80, 100], yticks=[0, 50, 100], ylabel="Hit@1 (%)")
+    b.tick_params(labelbottom=False)
+    c.set(xlim=(0, 100), ylim=(0, 45), xticks=[0, 20, 40, 60, 80, 100], yticks=[0, 40], xlabel="Confidence of the first answer (%)",
+          ylabel="Spectra (%)")
+    c.yaxis.label.set_size(7.0)
+    for ax in (b, c):
+        ax.yaxis.set_label_coords(-.115, .5)
+    for ax, axis in ((a, "both"), (b, "both"), (c, "x")):
+        grid(ax, axis)
+    a.legend(loc="lower left", bbox_to_anchor=(.0, .0), fontsize=7.6, frameon=True, framealpha=1, edgecolor="none")
     save(fig, "fig6_selective")
 
 
@@ -506,63 +548,79 @@ def scaling(s, contrasts):
                   rate_table_only_stage1="table_stage1")
     fractions = sorted(s, key=float)
     r = [s[k] for k in sorted(s, key=float)]
-    fig = plt.figure(figsize=(W, 2.66))
+    fig = plt.figure(figsize=(W, 2.42))
     x = np.arange(4)
     for j, (fit, base, ylimits, ticks) in enumerate((
-            ("forward_alone", "rate_table_only_alone", (23.4, 31.9), [24, 26, 28, 30]),
-            ("stage1_oof", "rate_table_only_stage1", (46.25, 50.35), [47, 48, 49, 50]))):
-        ax = fig.add_axes([[.097, .583][j], .265, .38, .595])
-        heading(fig, [.012, .502][j], .988, "AB"[j], ["Forward model alone", "Fused with MIST at stage 1"][j])
-        for field, color, marker in ((fit, BLUE, "o"), (base, ORANGE, "s")):
+            ("forward_alone", "rate_table_only_alone", (23.6, 31.6), [24, 26, 28, 30]),
+            ("stage1_oof", "rate_table_only_stage1", (46.3, 50.3), [47, 48, 49, 50]))):
+        ax = fig.add_axes([[.083, .588][j], .20, .385, .665])
+        heading(fig, [.012, .517][j], .985, "AB"[j], ["Fragment score alone", "With MIST, as in stage 1"][j])
+        for field, color, marker, name in ((fit, ORANGE, "o", "learned by the GNN"),
+                                           (base, MUTED, "s", "one fixed rate per kind of cut")):
             y = [100 * v[field] for v in r]
-            ax.plot(x, y, color=color, marker=marker, ls="-" if field == fit else "--", ms=4.3, lw=1.25,
-                    mfc=color if field == fit else "white")
+            learned = field == fit
+            ax.plot(x, y, color=color, marker=marker, ls="-" if learned else "--", ms=4.4, lw=1.3,
+                    mfc=color if learned else "white")
             edge = y[:1]                                 # paired interval of the change from the smallest fraction
             for i in (1, 2, 3):
                 lo, hi = (y[0] + 100*v for v in contrasts[f"{series[field]}: {float(fractions[i]):g} - {float(fractions[0]):g}"]["ci"])
                 ax.vlines(x[i], lo, hi, color=color, lw=1, zorder=1.5)
-                edge.append(hi if field == fit else lo)
+                edge.append(hi if learned else lo)
             for end in (0, 3):
-                ax.annotate(f"{y[end]:.2f}", (x[end], edge[end]), xytext=(0, 6 if field == fit else -6),
-                            textcoords="offset points", ha="center", va="bottom" if field == fit else "top",
-                            size=6.8, color=color)
+                ax.annotate(f"{y[end]:.2f}", (x[end], edge[end]), xytext=(0, 5 if learned else -5),
+                            textcoords="offset points", ha="center", va="bottom" if learned else "top", size=7.2)
+            ax.text(*((2.05, (27.9, 47.72)[j]) if learned else (1.5, (24.55, 46.75)[j])), name, ha="center", va="center",
+                    size=7.4, color=color, weight="bold")
         ax.set(xlim=(-.3, 3.3), ylim=ylimits, yticks=ticks, xticks=x,
                xticklabels=[f"{v['training_molecules']:,}" for v in r], xlabel="Training molecules",
                ylabel="Validation Hit@1 (%)")
-        ax.tick_params(axis="x", labelsize=7.3)
+        ax.tick_params(axis="x", labelsize=7.6)
         grid(ax, "y")
-    fig.legend(handles=[key("Learned cut rates", BLUE), key("Refitted rate table only", ORANGE, "s", "--", "white")],
-               ncol=2, loc="lower center", bbox_to_anchor=(.5, -.02))
     save(fig, "fig7_scaling")
 
 
 def ablation(m, t, seeds):
-    fig = plt.figure(figsize=(W, 2.34))
-    a = fig.add_axes([.227, .225, .26, .615])
-    b = fig.add_axes([.655, .225, .313, .615])
-    heading(fig, .012, .987, "A", "Forward-model ablations")
-    heading(fig, .513, .987, "B", "Two-cut gain in the cascade")
-    cases = [("Attention only", "attention_without_two_bond_minus_single"),
-             ("Two cuts only", "two_bond_no_attention_minus_single"),
-             ("Both changes", "attention_full_minus_single")]
-    for y, (_, k) in zip([2, 1, 0], cases):
+    fig = plt.figure(figsize=(W, 2.2))
+    a = fig.add_axes([.178, .205, .225, .61])
+    b = fig.add_axes([.705, .205, .175, .61])
+    heading(fig, .012, .985, "A", "Fragment score alone")
+    heading(fig, .556, .985, "B", "Two-cut minus single-cut in TwinCut")
+    cases = [("single cuts", None, "single_bond_forward"),
+             ("+ attention", "attention_without_two_bond_minus_single", "attention_without_two_bond"),
+             ("+ two-bond cuts", "two_bond_no_attention_minus_single", "two_bond_no_attention"),
+             ("+ both", "attention_full_minus_single", "attention_full")]
+    for y, (_, k, score) in zip([3, 2, 1, 0], cases):
+        a.annotate(f"{100*m[score]:.1f}", (1, y), (36, 0), xycoords=("axes fraction", "data"), textcoords="offset points",
+                   size=7.4, va="center")
+        if k is None:
+            a.plot(0, y, "o", color=ORANGE, mfc="white", ms=4.6, zorder=4)
+            continue
         d, ci = m[k]
         a.hlines(y, 100*ci[0], 100*ci[1], color=ORANGE, lw=1.35)
         a.plot(100*d, y, "o", color=ORANGE, ms=4.6)
-        a.text(100*d, y+.2, minus(f"{100*d:+.2f}"), size=7.0, color=ORANGE, ha="center", va="bottom")
-    a.set(yticks=[2, 1, 0], yticklabels=[n for n, _ in cases], ylim=(-.45, 2.6),
-          xlim=(-1.25, 9.35), xticks=[0, 2, 4, 6, 8], xlabel="Δ Hit@1 (points)")
-    vals = seeds["summary"]["val_two_bond_gain"]["values"]
-    for y, (seed, d) in enumerate(reversed(list(sorted(vals.items())))):
-        if seed == "1051":
-            ci = t["validation"]["contrasts"]["cascade - single-bond stage 2"]["ci"]
-            b.hlines(y, *(100*np.array(ci)), color=BLUE, lw=1.35)
-        b.plot(100*d, y, "o" if seed == "1051" else "D", color=BLUE, mfc=BLUE if seed == "1051" else "white", ms=4.3)
-        b.text(3.5, y, minus(f"{100*d:+.2f}"), size=7.0, color=BLUE, ha="left", va="center")
-    b.set(yticks=range(5), yticklabels=[f"{s} (released)" if s == "1051" else s for s in sorted(vals, reverse=True)],
-          ylim=(-.48, 4.48), xlim=(-.18, 4.05), xticks=[0, 1, 2, 3], xlabel="Δ Hit@1 (points)", ylabel="Training seed")
+        a.annotate(minus(f"{100*d:+.2f}"), (1, y), (6, 0), xycoords=("axes fraction", "data"),
+                   textcoords="offset points", size=7.4, va="center")
+    a.set(yticks=[3, 2, 1, 0], yticklabels=[n for n, *_ in cases], ylim=(-.45, 3.6),
+          xlim=(-1.25, 9.35), xticks=[0, 2, 4, 6, 8], xlabel="Change in Hit@1 (points)")
+    names = sorted(seeds["summary"]["val_two_bond_gain"]["values"], reverse=True)
+    for y, seed in enumerate(names):
+        run = seeds["variants"][seed]
+        gain = run["val_two_bond_gain"]
+        released = seed == "1051"
+        b.hlines(y, *(100*np.array(gain["ci"])), color=TEAL, lw=1.35)
+        b.plot(100*gain["diff"], y, "o" if released else "D", color=TEAL, mfc=TEAL if released else "white", ms=4.4)
+        b.annotate(minus(f"{100*gain['diff']:+.2f}"), (1, y), (6, 0), xycoords=("axes fraction", "data"),
+                   textcoords="offset points", size=7.4, va="center", weight="bold" if released else "normal")
+        b.annotate(f"{100*run['val_cascade']:.1f}", (1, y), (36, 0), xycoords=("axes fraction", "data"),
+                   textcoords="offset points", size=7.4, va="center", weight="bold" if released else "normal")
     for ax in (a, b):
-        ax.axvline(0, color=MUTED, lw=.8)
+        for off, name in ((6, "change\n"), (36, "Hit@1\n(%)")):
+            ax.annotate(name, (1, 1), (off, 2), xycoords="axes fraction", textcoords="offset points", size=6.8,
+                        color=MUTED, linespacing=1.0)
+    b.set(yticks=range(5), yticklabels=[f"run {s}" + (" (released)" if s == "1051" else "") for s in names],
+          ylim=(-.48, 4.48), xlim=(-.25, 4.05), xticks=[0, 1, 2, 3, 4], xlabel="Change in Hit@1 (points)")
+    for ax in (a, b):
+        ax.axvline(0, color=INK, lw=.9)
         grid(ax, "x")
         ax.spines["left"].set_visible(False)
         ax.tick_params(axis="y", length=0)
@@ -570,59 +628,76 @@ def ablation(m, t, seeds):
 
 
 def case(record):
-    height = 5.42
+    """One block per candidate: structure and coloured spectrum above, one column per labelled peak below."""
+    height, block = 5.30, 2.52
     fig = plt.figure(figsize=(W, height))
+
+    def axes(x, y, w, h):
+        return fig.add_axes([x/W, y/height, w/W, h/height])
+
+    def t(x, y, text, size=7.0, **style):
+        return fig.text(x/W, y/height, text, size=size, **style)
+
     peaks = np.array(record["peaks"])
     cands = [record["candidates"][k] for k in ("target", "rival")]
     # label the peaks above m/z 100 that a piece of the reference matches closely
     shown = [p for p in cands[0]["pieces"] if abs(p["mass_error_sigma"]) <= TIGHT and p["mz"] > 100]
     letters = {p["peak"]: "abcdefgh"[i] for i, p in enumerate(shown)}
-    kinds = {"single": "one cut", "bridge": "two bridge cuts", "ring": "two ring cuts"}
-    for j, (cand, label) in enumerate(zip(cands, ("Reference structure", "Stage-1 winner"))):
-        off = .493*j
-        heading(fig, .012+off, .990, "AB"[j], label)
-        molecule(fig.add_axes([.045+off, .775, .42, .185]), cand)
+    kinds = {"single": "one bond", "bridge": "two bridge bonds", "ring": "two ring bonds"}
+    shade = {1: INK, 2: ORANGE}
+    for j, (cand, label) in enumerate(zip(cands, ("Reference structure", "Best candidate after stage 1"))):
+        low = height - block*(j+1)
+        if j:
+            fig.add_artist(Line2D([.012, .988], [(low+block-.015)/height]*2, color=GRID, lw=.9, transform=fig.transFigure))
+        heading(fig, .012, (low+block-.07)/height, "AB"[j], label)
+        molecule(axes(.10, low+1.22, 2.0, .98), cand, crop=True)
         a, _, b = cand["ranks"]
-        fig.text(.253+off, .752, f"Stage 1 rank {a}   →   Final rank {b}", ha="center", size=8.4, weight="bold")
-        spectrum = fig.add_axes([.087+off, .545, .365, .17])
+        t(1.10, low+1.05, f"rank {a} after stage 1, rank {b} after stage 2", 7.0, ha="center", color=MUTED)
+        spectrum = axes(2.82, low+1.33, 4.10, .86)
         pieces = {p["peak"]: p for p in cand["pieces"]}
         for i, (mz, intensity) in enumerate(peaks):
             p = pieces.get(i)
-            close = p is not None and abs(p["mass_error_sigma"]) <= TIGHT
-            color = UNMATCHED if p is None else ((BLUE if close else PALE_BLUE) if p["cuts"] == 1 else
-                                                 (ORANGE if close else PALE_ORANGE))
-            spectrum.vlines(mz, 0, 100*intensity, color=color, lw=1.15)
+            color = "#b9c4c9" if p is None else shade[p["cuts"]]
+            spectrum.vlines(mz, 0, 100*intensity, color=color, lw=1.3, zorder=2 if p is None else 3)
+            if p is not None:
+                close = abs(p["mass_error_sigma"]) <= TIGHT
+                spectrum.plot(mz, 100*intensity, "o", ms=3.0, color=color, mfc=color if close else "white", mew=.8, zorder=4)
             if i in letters:
-                spectrum.text(mz, 100*intensity+3, letters[i], size=7.4, weight="bold", ha="center", va="bottom")
-        spectrum.set(xlim=(37, 167), ylim=(0, 124), xticks=[40, 70, 100, 130, 160],
-                     yticks=[0, 50, 100], xlabel="Product ion m/z")
-        spectrum.tick_params(labelsize=7.3)
-        if j == 0:
-            spectrum.set_ylabel("Rel. intensity (%)")
-        else:
-            spectrum.tick_params(labelleft=False)
+                spectrum.annotate(letters[i], (mz, 100*intensity), (0, 4), textcoords="offset points", size=8,
+                                  weight="bold", ha="center", va="bottom")
+        spectrum.set(xlim=(37, 167), ylim=(0, 128), xticks=[40, 60, 80, 100, 120, 140, 160], yticks=[0, 50, 100])
+        spectrum.tick_params(labelsize=7.2)
+        spectrum.set_ylabel("Intensity (%)", size=7.6)
+        spectrum.set_xlabel(r"$m/z$", size=7.8, labelpad=0)
         grid(spectrum, "y")
         one, two = sum(cand["single_match"]), sum(cand["additional_two_cut_match"])
         near = sum(abs(p["mass_error_sigma"]) <= TIGHT for p in cand["pieces"])
-        fig.text(.263+off, .455, f"Matches within 5σ: {one} single-cut, {two} two-cut · {near} peaks within {TIGHT}σ",
-                 ha="center", size=7.1)
-        fig.text(.03+off, .418, "Admissible pieces matching the labelled peaks", size=7.6, weight="bold", va="top")
-        cells = [pieces[i] for i in letters if i in pieces and abs(pieces[i]["mass_error_sigma"]) <= TIGHT]
-        for n, p in enumerate(cells):
-            x, y = .03 + off + .232*(n % 2), .232 - .172*(n // 2)
-            fig.text(x+.005, y+.146, f"{letters[p['peak']]}", size=8.0, weight="bold", va="top")
-            fig.text(x+.03, y+.145, f"m/z {p['mz']:.4f}", size=7.0, va="top")
-            molecule(fig.add_axes([x, y+.012, .222, .112]), cand["small"], p["atoms"], p["cut_bonds"], cand["bonds"])
-            fig.text(x+.111, y+.012, minus(f"{kinds[p['route']]}, h = {p['shift']:+d}, {p['mass_error_mda']:+.2f} mDa")
-                     .replace("+0,", "0,"), size=6.6, color=MUTED, ha="center", va="top")
-        missing = [letter for i, letter in letters.items() if i not in pieces]
-        if missing:
-            fig.text(.263+off, .128, "No admissible piece within 5σ for peak" + ("s " if len(missing) > 1 else " ")
-                     + " or ".join(missing), ha="center", size=7.1, color=MUTED, style="italic")
-    handles = [Line2D([], [], color=c, label=n, lw=2.1) for c, n in (
-        (UNMATCHED, "Unmatched"), (BLUE, "Single-cut match"), (ORANGE, "Additional two-cut match"),
-        (PALE_ORANGE, f"Paler tint: {TIGHT}–5σ"))]
-    fig.legend(handles=handles, ncol=4, loc="lower center", bbox_to_anchor=(.5, -.012), columnspacing=1.2)
+        tight = "all" if near == one+two else f"{near} of them"
+        spectrum.text(.012, .97, f"{one+two} of {len(peaks)} peaks matched within 5σ, {tight} within {TIGHT}σ",
+                      transform=spectrum.transAxes, size=7.2, va="top")
+        for n, (i, letter) in enumerate(letters.items()):
+            x, y, w = .10 + 1.725*n, low + .07, 1.66
+            t(x+.04, y+.83, letter, 8.0, weight="bold", va="top")
+            t(x+.18, y+.825, rf"$m/z$ {peaks[i][0]:.4f}", 6.8, va="top")
+            p = pieces.get(i)
+            if p is None or abs(p["mass_error_sigma"]) > TIGHT:
+                fig.add_artist(FancyBboxPatch(((x+.22)/W, (y+.17)/height), 1.22/W, .46/height, fc="none", ec=UNMATCHED,
+                                              lw=.7, ls=(0, (3, 2)), boxstyle="round,pad=0,rounding_size=.008",
+                                              transform=fig.transFigure))
+                t(x+.83, y+.40, "no piece\nwithin 5σ", 6.8, color=MUTED, ha="center", va="center")
+                continue
+            molecule(axes(x, y+.085, w, .68), cand["thumb"], p["atoms"], p["cut_bonds"], cand["bonds"], crop=True,
+                     halo_lw=18, cut_w=4.0, cut_mask=8, pad=12)
+            shift = "0 H" if not p["shift"] else f"{p['shift']:+d} H"
+            error = f"{p['mass_error_mda']:+.2f}".replace("+0.00", "0.00")
+            t(x+.83, y+.07, minus(f"{kinds[p['route']]}, {shift}, {error} mDa"), 6.5, color=MUTED, ha="center", va="top")
+    dots = [Line2D([], [], color=INK, label="matched by a single cut", lw=2.0),
+            Line2D([], [], color=ORANGE, label="matched only by a two-bond cut", lw=2.0),
+            Line2D([], [], color="#b9c4c9", label="not matched", lw=2.0),
+            Line2D([], [], color=INK, marker="o", ls="", ms=3.4, label=f"within {TIGHT}σ"),
+            Line2D([], [], color=INK, marker="o", ls="", ms=3.4, mfc="white", mew=.8, label=f"{TIGHT}σ to 5σ")]
+    fig.legend(handles=dots, ncol=5, loc="lower center", bbox_to_anchor=(.5, -.012), columnspacing=1.3, fontsize=7.2,
+               handletextpad=.5)
     save(fig, "fig8_validation_case")
 
 
@@ -630,7 +705,7 @@ if __name__ == "__main__":
     tables = read("tables")
     example = read("validation_case")
     method(example)
-    accuracy(tables)
+    accuracy(tables, read("test_fold"), read("revision_checks")["single_cut_stage2"]["test"]["stage1"])
     contrasts(tables, read("fresh_gnps"))
     controls(read("controls"), read("test_fold_controls"), read("review2_checks")["uninformative_fixed_shortlist"])
     selective(read("selective"))

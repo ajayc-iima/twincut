@@ -193,7 +193,7 @@ Figure~\ref{fig:accuracy} separates shortlisting from ordering errors. On fresh 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig2_accuracy.pdf}
-\caption{Candidate ranking and the fate of the reference molecule. (A) Per-spectrum Hit@1 with 95\% molecule-cluster bootstrap intervals. Validation predictions are out of fold. (B) Each row uses every spectrum in that cohort. The middle segment is shortlist recall minus final Hit@1, with fractional credit for ties. The right segment is the fraction of queries that the reranker cannot recover. Segment labels are rounded independently.}
+\caption{Candidate ranking and the fate of the reference molecule. (A) Per-spectrum Hit@1 with 95\% molecule-cluster bootstrap intervals. Validation predictions are out of fold; Test is the MassSpecGym test fold, where no ensemble outcomes were archived and stage~1 was scored post hoc. (B) TwinCut on every spectrum of each set. The middle segment is shortlist recall minus final Hit@1, with fractional credit for ties; the right segment cannot be recovered by stage~2. Segment labels are rounded independently.}
 \label{fig:accuracy}
 \end{figure*}
 
@@ -222,7 +222,7 @@ Figure~\ref{fig:case} traces a validation spectrum, selected after evaluation be
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig8_validation_case.pdf}
-\caption{A measured example from MassSpecGym validation (MassSpecGymID0237093, [M+H]$^+$, precursor $m/z$ 230.0924, 256 candidates, 32 finalists).\cite{bushuiev2024} Both panels show the same measured product spectrum, coloured by each candidate's admissible fragment masses. The four labelled peaks a--d are the product ions above $m/z$ 100 that the reference matches within $2\sigma$. The gallery shows one admissible piece for each labelled peak that has a match: atoms in the retained piece stay dark, orange dashes cross the cut bonds, $h$ is the hydrogen shift and the mass error is in mDa. Matches within $5\sigma$ are counted for each candidate; pale peaks have an admissible mass between $2\sigma$ and $5\sigma$, and grey peaks have no admissible piece within $5\sigma$. The stage-1 winner has no admissible piece within $5\sigma$ for peaks a and b (italic note), whereas the reference matches all four. Pieces are mass matches to allowed graph cuts, not assigned fragmentation pathways. The depicted structures and ranks come from the scored candidate list. This outcome-selected example is illustrative; the ablations below measure the aggregate effect of two-cut scoring, not this peak-level mechanism.}
+\caption{A measured example from MassSpecGym validation (MassSpecGymID0237093, [M+H]$^+$, precursor $m/z$ 230.0924, 256 candidates, 32 finalists).\cite{bushuiev2024} Both panels show the same measured product spectrum, coloured by each candidate's admissible fragment masses; filled and open circles mark matches within $2\sigma$ and between $2\sigma$ and $5\sigma$. Peaks a--d are the product ions above $m/z$ 100 that the reference matches within $2\sigma$. Below each spectrum is one admissible piece per labelled peak: shaded atoms are retained, brown dashes cross the cut bonds, and the bonds cut, hydrogen shift and mass error are given. Pieces are mass matches to allowed graph cuts, not assigned fragmentation pathways. The depicted structures and ranks come from the scored candidate list. This outcome-selected example is illustrative; the ablations below measure the aggregate effect of two-cut scoring, not this peak-level mechanism.}
 \label{fig:case}
 \end{figure*}
 
@@ -321,7 +321,7 @@ Running the entire pipeline with uninformative inputs, shortlist included, gave 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig4_spectrum_swap.pdf}
-\caption{Which expert receives the correct spectrum? Cells show per-spectrum Hit@1 (\%) on a fixed shortlist selected with the matched spectrum. Rows vary MIST's input and columns vary the forward input. A donor is a different molecule with the same precursor ion type. Each panel includes all queries, including shortlist misses. The note below each panel gives the uninformative-input control and the expected accuracy under random ordering on the same shortlists. The validation intervention uses frozen weights (51.28\% matched). The held-out validation estimate in Figure~\ref{fig:accuracy} is 51.22\%.}
+\caption{Which expert receives the correct spectrum? Bars show per-spectrum Hit@1 (\%) on a fixed shortlist selected with the matched spectrum. An expert not given the right spectrum received one from a donor, a different molecule with the same precursor ion type; GNN is the forward model. Changes from the matched condition have paired 95\% intervals. All queries count, including shortlist misses. Hatched bars are the uninformative-input control (no spectrum) and the expected accuracy under random ordering. The validation intervention uses frozen weights (51.28\% matched). The held-out validation estimate in Figure~\ref{fig:accuracy} is 51.22\%.}
 \label{fig:swap}
 \end{figure*}
 
@@ -333,7 +333,7 @@ The stage-2 softmax normalises over finalists even when the target has already b
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig6_selective.pdf}
-\caption{Selective prediction and reliability on the external cohorts. (A) Markers are the eleven evaluated fractions ranked by the top candidate's stage-2 softmax score. Lines join the measured operating points. (B) Each marker represents a fixed-width confidence bin, plotted at its mean score and observed Hit@1 across all queries in that bin. The dashed diagonal represents perfect agreement. Values below it indicate overconfidence. These five bins are descriptive; the ECE values in the text use ten.}
+\caption{Selective prediction and reliability on the external cohorts. (A) Markers are the eleven evaluated fractions ranked by the top candidate's stage-2 softmax score. Lines join the measured operating points. (B) Each marker represents a fixed-width confidence bin, plotted at its mean score and observed Hit@1 across all queries in that bin. The dashed diagonal represents perfect agreement. The bars below give the share of spectra in each bin. These five bins are descriptive; the ECE values in the text use ten.}
 \label{fig:selective}
 \end{figure*}
 
@@ -343,7 +343,7 @@ To separate the effect of additional molecules from changes in rate-table initia
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig7_scaling.pdf}
-\caption{Effect of the number of training molecules on validation Hit@1. Each point represents a fit at the labelled sample size. The rate table is refitted within each fraction. Each graph network uses the same seed. Stage-1 fusion is evaluated out of fold. Both panel-B series include the MIST stage-1 score. The panels have different vertical scales. Lines connect measured fits. Vertical bars are pointwise paired 95\% molecule-bootstrap intervals for the difference from the 2,840-molecule fit, which serves as the reference. The 95\% interval of each individual point is wider, about $\pm2.3$ to $\pm3.4$ points.}
+\caption{Effect of the number of training molecules on validation Hit@1. Each point represents a fit at the labelled sample size. The baseline (squares) uses one tabulated rate per kind of cut; this table is refitted within each fraction. Each graph network uses the same seed. Stage-1 fusion is evaluated out of fold. Both panel-B series include the MIST stage-1 score. The panels have different vertical scales. Lines connect measured fits. Vertical bars are pointwise paired 95\% molecule-bootstrap intervals for the difference from the 2,840-molecule fit, which serves as the reference. The 95\% interval of each individual point is wider, about $\pm2.3$ to $\pm3.4$ points.}
 \label{fig:scaling}
 \end{figure*}
 
@@ -361,7 +361,7 @@ Other exploratory variants were not retained; for example, replacing the whitene
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig5_forward_ablation.pdf}
-\caption{Paired changes in validation Hit@1. (A) Forward models evaluated alone on the same development shortlist (top 32 of the 20-channel stack), relative to the single-cut forward model. Horizontal lines are paired 95\% intervals. (B) Full outer-fold cascade with single- and two-cut scoring versus single-cut scoring in stage~2. Each point is one two-cut training seed. The interval shown for released seed 1051 is a molecule-bootstrap interval for its Hit@1 gain. The five points describe sensitivity to training seed.}
+\caption{Paired changes in validation Hit@1. (A) Forward models evaluated alone on the same development shortlist (top 32 of the 20-channel stack), relative to the single-cut forward model. Horizontal lines are paired 95\% intervals in both panels. (B) Full outer-fold cascade with single- and two-cut scoring versus single-cut scoring in stage~2. Each run is one two-cut training seed.}
 \label{fig:ablation}
 \end{figure*}
 
