@@ -1,45 +1,58 @@
-"""Table-of-contents graphic (3.25 x 1.75 in, schematic; no data) -> paper/figures/toc.pdf and toc.png."""
+"""Table-of-contents graphic (3.25 x 1.75 in) for the Figure 3 query -> paper/figures/toc.pdf and toc.png.
+
+The spectrum, structures and cut come from results/validation_case.json; the fingerprint bits are schematic."""
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from make_figures import BLUE, INK, MUTED, ORANGE, PALE, PEACH, plt, FancyBboxPatch, save  # noqa: E402
+from make_figures import BLUE, INK, MUTED, ORANGE, TEAL, Circle, molecule, plt, read, save  # noqa: E402
 
-fig = plt.figure(figsize=(3.25, 1.75))
+W, H = 3.25, 1.75
+record = read("validation_case")
+target, rival = record["candidates"]["target"], record["candidates"]["rival"]
+fig = plt.figure(figsize=(W, H))
 ax = fig.add_axes([0, 0, 1, 1])
-ax.set(xlim=(0, 3.25), ylim=(0, 1.75))
+ax.set(xlim=(0, W), ylim=(0, H))
 ax.axis("off")
 
 
-def box(x, y, w, h, face, edge):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=.05", fc=face, ec=edge, lw=.9))
+def inset(x, y, w, h):
+    return fig.add_axes([x/W, y/H, w/W, h/H])
 
 
-def arrow(x1, y1, x2, y2):
-    ax.annotate("", (x2, y2), (x1, y1), arrowprops=dict(arrowstyle="-|>", color=MUTED, lw=.9, shrinkA=0, shrinkB=0))
+def arrow(start, end, color):
+    ax.annotate("", end, start, arrowprops=dict(arrowstyle="-|>", color=color, lw=1.0, mutation_scale=7,
+                                                shrinkA=0, shrinkB=0))
 
 
-# measured spectrum
-ax.text(.46, 1.60, "MS/MS spectrum", ha="center", va="center", size=6, weight="bold", color=INK)
-for x, h in ((.14, .22), (.24, .48), (.33, .15), (.43, .70), (.53, .32), (.61, .55), (.71, .18)):
-    ax.plot([x, x], [.62, .62 + h], color=INK, lw=1.3, solid_capstyle="butt")
-ax.plot([.08, .78], [.62, .62], color=MUTED, lw=.8)
-ax.text(.43, .52, "m/z", ha="center", va="center", size=6, color=MUTED, style="italic")
-ax.text(.43, .26, "+ same-formula\ncandidates", ha="center", va="center", size=6, color=INK, linespacing=1.15)
-# two experts
-box(1.06, 1.00, .98, .50, PALE, BLUE)
-ax.text(1.55, 1.25, "Fingerprint\nsimilarity", ha="center", va="center", size=6.5, color=BLUE, weight="bold", linespacing=1.15)
-box(1.06, .28, .98, .50, PEACH, ORANGE)
-ax.text(1.55, .53, "Fragment masses\n(1–2 bond cuts)", ha="center", va="center", size=6, color=ORANGE, weight="bold", linespacing=1.15)
-arrow(.84, .98, 1.03, 1.18)
-arrow(.84, .80, 1.03, .60)
-arrow(2.07, 1.20, 2.27, 1.02)
-arrow(2.07, .58, 2.27, .76)
-# ranked list
-ax.text(2.74, 1.60, "Ranked structures", ha="center", va="center", size=6, weight="bold", color=INK)
-for i, w in enumerate((.66, .44, .33, .24, .16)):
-    y = 1.28 - .22 * i
-    ax.text(2.40, y, str(i + 1), ha="center", va="center", size=6, color=INK)
-    ax.barh(y, w, left=2.50, height=.12, color=ORANGE if i == 0 else "#b3bec4")
-ax.text(2.74, .16, "TwinCut", ha="center", va="center", size=8, weight="bold", color=INK)
+def text(x, y, label, color=INK, size=6.4, **style):
+    ax.text(x, y, label, ha="center", va="center", size=size, color=color, **style)
+
+
+text(.45, 1.63, "MS/MS spectrum", weight="bold")
+for mz, intensity in record["peaks"]:
+    x = .08 + .74*(mz-35)/135
+    ax.plot([x, x], [.72, .72 + .72*intensity], color=INK, lw=1.1, solid_capstyle="butt")
+ax.plot([.06, .84], [.72, .72], color=MUTED, lw=.8)
+text(.45, .62, r"$m/z$", MUTED)
+text(.45, .33, "+ candidates of\nthe same formula", MUTED, 6.0, linespacing=1.15)
+arrow((.90, 1.10), (1.12, 1.27), BLUE)
+arrow((.90, .94), (1.12, .72), ORANGE)
+
+text(1.63, 1.63, "fingerprint", BLUE, 6.8, weight="bold")
+for row, bits in enumerate(("10110101", "10100111")):
+    for k, bit in enumerate(bits):
+        ax.add_patch(Circle((1.245 + .11*k, 1.42 - .16*row), .042, fc=BLUE if bit == "1" else "white", ec=BLUE, lw=.7))
+piece = next(p for p in target["pieces"] if abs(p["mass_error_sigma"]) < 1 and p["cuts"] == 2 and p["mz"] > 130)
+molecule(inset(1.16, .32, .94, .62), target["thumb"], piece["atoms"], piece["cut_bonds"], target["bonds"], crop=True,
+         halo_lw=18, cut_w=4.5, cut_mask=8, pad=12)
+text(1.63, .20, "one- and two-bond cuts", ORANGE, 6.4, weight="bold")
+
+arrow((2.14, 1.27), (2.36, 1.10), BLUE)
+arrow((2.14, .72), (2.36, .94), ORANGE)
+text(2.78, 1.63, "TwinCut ranking", TEAL, 6.8, weight="bold")
+for rank, cand, y, color in ((1, target, .95, TEAL), (2, rival, .25, MUTED)):
+    ax.add_patch(Circle((2.47, y+.47), .085, fc=color, ec="none"))
+    text(2.47, y+.465, str(rank), "white", 6.4, weight="bold")
+    molecule(inset(2.56, y, .66, .56), cand["thumb"], crop=True)
 save(fig, "toc")

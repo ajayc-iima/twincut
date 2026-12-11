@@ -59,19 +59,19 @@ The project had previously scored other systems on the MassSpecGym test lists ab
 Other analyses were run after the registered results were known. They used the frozen checkpoints, with rescoring or weights refitted on validation only where stated, and the text marks them post hoc. They include the selective-prediction and reliability analyses, the decoy-masking audit, target-similarity and covariate strata, the single-cut stage~2, energy units, chance matches, learned parameters, list sensitivity and recalibration. GLACIER in the stage-2 slot followed a written plan committed before scoring. All are exploratory, are listed with their commits in \texttt{results/PREREGISTRATIONS.md}, and changed no model, fusion weight or registered result.
 
 \begin{table*}
-\caption{Spectra and distinct reference structures in the primary datasets. The last column gives sodium-adduct spectra with distinct molecules in parentheses. Both GNPS samples come from the same export.}
+\caption{Spectra and distinct reference structures in the primary datasets, and what each was used for. The sodium column gives sodium-adduct spectra with distinct molecules in parentheses. Both GNPS samples come from the same export.}
 \label{tab:data}
 \small
-\begin{tabular}{lrrr}
+\begin{tabular}{lrrrl}
 \toprule
-Set & Spectra & Molecules & [M+Na]$^+$ (mol.) \\
+Set & Spectra & Molecules & [M+Na]$^+$ (mol.) & Use \\
 \midrule
-MassSpecGym train & 194,119 & 22,742 & 27,640 (5,158) \\
-MassSpecGym validation & 19,429 & 3,184 & 4,737 (625) \\
-MassSpecGym test & 17,556 & 2,995 & 3,490 (489) \\
-MassBank & 2,536 & 492 & 11 (10) \\
-GNPS & 5,162 & 1,777 & 1,461 (860) \\
-GNPS, fresh & 5,074 & 1,771 & 1,452 (859) \\
+MassSpecGym train & 194,119 & 22,742 & 27,640 (5,158) & GNN training \\
+MassSpecGym validation & 19,429 & 3,184 & 4,737 (625) & fusion weights, model selection \\
+MassSpecGym test & 17,556 & 2,995 & 3,490 (489) & benchmark, used before \\
+MassBank & 2,536 & 492 & 11 (10) & external, first protocol \\
+GNPS & 5,162 & 1,777 & 1,461 (860) & external, first protocol \\
+GNPS, fresh & 5,074 & 1,771 & 1,452 (859) & external, confirmatory \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -154,15 +154,17 @@ Stage~2 takes the first $K=\min(32,N)$ candidates from a list of length $N$. It 
 Each fusion stage minimises listwise cross-entropy with an L2 penalty of $10^{-3}$ using full-batch L-BFGS (up to 200 iterations). A molecule with $n$ spectra gives each spectrum weight $\min(n,5)/n$. Stage~2 trains only on lists retaining the target. For the external and test predictions, stage~1 was fitted on the full validation set and stage~2 on out-of-fold validation shortlists. The fingerprint and graph networks stayed fixed. Table~\ref{tab:weights} gives the released fusion weights. Their magnitudes depend on channel scale.
 
 \begin{table}
-\caption{Frozen fusion weights. Bal. and Whit. multiply standardised MIST similarities. Fwd. multiplies the raw forward score.}
+\caption{Frozen fusion weights. A spectrum uses the row for its ion in each stage, so each stage has six weights and any one spectrum uses three of them. Balanced and whitened multiply the standardised MIST similarities; GNN multiplies the raw forward score, $s_1$ in stage~1 and $s_2$ in stage~2.}
 \label{tab:weights}
 \small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{llrrr}
 \toprule
-Stage & Ion & Bal. & Whit. & Fwd. \\
+Stage & Ion & Balanced & Whitened & GNN \\
 \midrule
 1 & [M+H]$^+$ & 1.100 & 0.356 & 1.934 \\
 1 & [M+Na]$^+$ & 0.660 & 0.188 & 1.742 \\
+\midrule
 2 & [M+H]$^+$ & 0.677 & 0.480 & 2.375 \\
 2 & [M+Na]$^+$ & 0.618 & 0.153 & 1.785 \\
 \bottomrule
@@ -198,18 +200,21 @@ Figure~\ref{fig:accuracy} separates shortlisting from ordering errors. On fresh 
 \end{figure*}
 
 \begin{table*}
-\caption{Hit@1 (\%) per spectrum with molecule-weighted values in parentheses. W counts fitted fusion weights; it does not count the network parameters behind each channel. MassBank$^{\rm PC}$ reuses MassBank spectra with PubChem decoys. The confirmatory fresh-GNPS systems were TwinCut, MIST cosine and the ensemble. Other fresh-set rows are descriptive. The single-cut cascade uses the three-seed mean score; that row and the test column for stage~1 were computed post hoc from stored scores. The test column uses fractional tie credit; no test outcomes were archived for the ensemble or the seven-transform head. The PubChem-decoy lists were registered for TwinCut, the ensemble and MIST cosine only. A dash indicates an unavailable result.}
+\caption{Hit@1 (\%) per spectrum with molecule-weighted values in parentheses. Bold marks the released system, not the best value in a column. W counts fitted fusion weights, not network parameters. MassBank$^{\rm PC}$ reuses MassBank spectra with PubChem decoys. The confirmatory fresh-GNPS systems were TwinCut, MIST cosine and the ensemble. Other fresh-set rows are descriptive. The single-cut cascade uses the three-seed mean score; that row and the test column for stage~1 were computed post hoc from stored scores. The test column uses fractional tie credit; no test outcomes were archived for the ensemble or the seven-transform head. The PubChem-decoy lists were registered for TwinCut, the ensemble and MIST cosine only. A dash indicates an unavailable result.}
 \label{tab:main}
 \small
 \resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrrr}
 \toprule
 System & W & Validation & Test & MassBank & MassBank$^{\mathrm{PC}}$ & GNPS & GNPS fresh \\
+ & & \footnotesize 19,429 spectra & \footnotesize 17,556 & \footnotesize 2,536 & \footnotesize 2,536 & \footnotesize 5,162 & \footnotesize 5,074 \\
 \midrule
 MIST, cosine & 0 & 38.49 (42.54) & 40.23 (41.64) & 31.07 (30.64) & 32.25 (32.45) & 34.27 (38.64) & 34.18 (38.09) \\
 MIST seven-transform head & 14 & -- & -- & 33.65 (34.29) & -- & 34.60 (38.86) & 35.22 (39.33) \\
+\midrule
 Stage 1 & 6 & 48.99 (57.80) & 50.10 (57.17) & 40.36 (39.47) & -- & 48.61 (52.56) & 47.10 (51.28) \\
 Single-cut cascade & 12 & 49.02 (57.19) & 50.56 (57.38) & 39.73 (38.62) & -- & 47.99 (51.91) & 46.65 (50.73) \\
 \textbf{TwinCut (cascade)} & \textbf{12} & \textbf{51.22 (61.98)} & \textbf{54.53 (62.95)} & \textbf{40.89 (39.60)} & \textbf{40.42 (37.90)} & \textbf{50.97 (54.56)} & \textbf{49.96 (53.33)} \\
+\midrule
 40-weight ensemble & 40 & 50.52 (59.02) & -- & 39.95 (38.45) & 40.06 (37.13) & 47.44 (52.56) & 46.55 (51.31) \\
 Eight-weight variant & 8 & 51.44 (61.46) & -- & 37.82 (36.06) & -- & 49.42 (52.54) & 48.32 (51.36) \\
 \bottomrule
@@ -237,20 +242,20 @@ TwinCut scored 54.53\% Hit@1 with fractional tie credit (95\% CI 50.74 to 58.05)
 Method & Hit@1 \\
 \midrule
 JESTR & 11.82 \\
-MVP$^d$ & 13.96 \\
+MVP$^a$ & 13.96 \\
 FLARE & 22.66 \\
-ICEBERG$^a$ & 36.18 \\
-GLACIER$^a$ & 39.47 \\
+ICEBERG$^b$ & 36.18 \\
+GLACIER$^b$ & 39.47 \\
 MIST 4M-aug & 40.31 \\
-PubChem order, no spectrum$^b$ & 49.98 \\
-\textbf{TwinCut (this work)}$^c$ & \textbf{54.54} \\
+PubChem order, no spectrum$^c$ & 49.98 \\
+\textbf{TwinCut (this work)}$^d$ & \textbf{54.54} \\
 \bottomrule
 \end{tabular}
 
-\noindent\parbox{\columnwidth}{\footnotesize $^a$ Evaluated with imputed collision energies. TwinCut treats unrecorded energies as their own condition.\\
-$^b$ A shortcut that ignores the spectrum.\\
-$^c$ Leaderboard tie convention (9,575 of 17,556). The score is 54.53\% with fractional tie credit.\\
-$^d$ Ranks with a consensus spectrum pooled over each test molecule's spectra.\cite{chen2026mvp}}
+\noindent\parbox{\columnwidth}{\footnotesize $^a$ Ranks with a consensus spectrum pooled over each test molecule's spectra.\cite{chen2026mvp}\\
+$^b$ Evaluated with imputed collision energies. TwinCut treats unrecorded energies as their own condition.\\
+$^c$ A shortcut that ignores the spectrum.\\
+$^d$ Leaderboard tie convention (9,575 of 17,556). The score is 54.53\% with fractional tie credit.}
 \end{table}
 
 \subsection{Prospective transfer to fresh GNPS}
@@ -266,17 +271,21 @@ The earlier GNPS cohort also favoured TwinCut. In contrast, the spectrum-weighte
 \end{figure*}
 
 \begin{table}
-\caption{Ion-specific Hit@1 per spectrum (\%). TwinCut is followed by the ensemble in parentheses. MassBank has only 11 sodium-adduct spectra, so no sodium value is reported. No ensemble outcomes were archived for the test lists. The registered sodium test H3 is molecule-weighted, so it does not equal the differences shown here.}
+\caption{Ion-specific Hit@1 per spectrum (\%) for TwinCut and the ensemble. MassBank has only 11 sodium-adduct spectra, so no sodium value is reported. No ensemble outcomes were archived for the test lists. The registered sodium test H3 is molecule-weighted, so it does not equal the differences shown here.}
 \label{tab:ion}
-\begin{tabular}{lrr}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
 \toprule
-Set & [M+H]$^+$ & [M+Na]$^+$ \\
+& \multicolumn{2}{c}{[M+H]$^+$} & \multicolumn{2}{c}{[M+Na]$^+$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Set & TwinCut & Ens. & TwinCut & Ens. \\
 \midrule
-Validation & 57.98 (56.46) & 30.27 (32.08) \\
-Test lists & 60.15 (--) & 31.92 (--) \\
-MassBank & 40.87 (39.96) & -- \\
-GNPS & 60.85 (56.85) & 25.94 (23.61) \\
-GNPS, fresh & 59.44 (55.55) & 26.31 (24.10) \\
+Validation & 57.98 & 56.46 & 30.27 & 32.08 \\
+Test & 60.15 & -- & 31.92 & -- \\
+MassBank & 40.87 & 39.96 & -- & -- \\
+GNPS & 60.85 & 56.85 & 25.94 & 23.61 \\
+GNPS, fresh & 59.44 & 55.55 & 26.31 & 24.10 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -285,7 +294,7 @@ GNPS, fresh & 59.44 (55.55) & 26.31 (24.10) \\
 To compare the two-cut network with an existing forward model, we placed GLACIER in TwinCut's stage~2 on MassBank and fresh GNPS, following a plan committed before any external GLACIER prediction. Every system reranked TwinCut's frozen stage-1 shortlists (recall 84.74\% and 84.41\%), and every fused system's weights were fitted on validation only. On MassBank all spectra have a recorded energy, passed as given without unit conversion; on fresh GNPS none do, and we averaged GLACIER's similarity over predictions at 20, 40 and 60. These results are a further, exploratory look at both cohorts.
 
 \begin{table}
-\caption{GLACIER in the stage-2 slot (Hit@1 \%, per spectrum with molecule-weighted values in parentheses). All systems rerank TwinCut's frozen stage-1 shortlists; fused weights were fitted on validation. Exploratory.}
+\caption{GLACIER in the stage-2 slot (Hit@1 \%, per spectrum with molecule-weighted values in parentheses). All systems rerank TwinCut's frozen stage-1 shortlists; fused weights were fitted on validation. Bold marks TwinCut. Exploratory.}
 \label{tab:glacier}
 \small
 \resizebox{\columnwidth}{!}{\begin{tabular}{lrr}
@@ -295,7 +304,7 @@ Stage 2 & MassBank & GNPS fresh \\
 MIST + single-cut & 39.73 (38.62) & 46.65 (50.73) \\
 GLACIER alone & 33.09 (28.22) & 45.34 (47.83) \\
 MIST + GLACIER & 42.71 (38.13) & 51.14 (53.81) \\
-MIST + two-cut (TwinCut) & 40.89 (39.60) & 49.96 (53.33) \\
+\textbf{MIST + two-cut (TwinCut)} & \textbf{40.89 (39.60)} & \textbf{49.96 (53.33)} \\
 MIST + two-cut + GLACIER & 44.87 (40.15) & 54.32 (57.57) \\
 \bottomrule
 \end{tabular}}

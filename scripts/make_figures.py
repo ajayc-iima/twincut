@@ -295,7 +295,7 @@ def method(case):
     total(x, middle)
     t(x-.05, r1-.23, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.8, BLUE, va="center", ha="right")
     t(x-.05, r2+.22, "$s_1$", 6.8, ORANGE, va="center", ha="right")
-    t(x-.16, middle, "6 fitted\nweights", 6.0, MUTED, ha="right", va="center")
+    t(x-.16, middle, "3 weights\nper ion", 6.0, MUTED, ha="right", va="center")
     x0, x1, y0, step = 5.94, 6.18, 3.58, .068
     arrow((x+.125, middle), (x0-.035, middle))
     for k in range(10):
@@ -334,7 +334,7 @@ def method(case):
     t(6.25, over-.04, "same MIST scores, rescaled", 6.0, BLUE, ha="center")
     arrow((5.36, r3), (x-.125, r3), color=ORANGE)
     total(x, r3)
-    caption(x, r3-.16, "6 fitted\nweights")
+    caption(x, r3-.16, "3 weights\nper ion")
     t(x-.05, r3+.40, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.8, BLUE, va="center", ha="right")
     t(5.41, r3+.10, "$s_2$", 6.8, ORANGE, va="center", ha="center")
 
