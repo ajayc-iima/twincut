@@ -147,15 +147,16 @@ def method(case):
         return fig.add_axes([x/W, (y-low)/height, w/W, h/height])
 
     def total(x, y):
-        ax.add_patch(Circle((x, y), .135, fc="white", ec=INK, lw=.9, zorder=5))
-        t(x, y-.005, r"$\Sigma$", 8.2, ha="center", va="center")
+        ax.add_patch(Circle((x, y), .125, fc="white", ec=INK, lw=.9, zorder=5))
+        t(x, y-.005, r"$\Sigma$", 8, ha="center", va="center")
 
     def dot(x, y, color=INK):
         ax.add_patch(Circle((x, y), .026, fc=color, ec="none", zorder=5))
 
-    def column(x0, x1, title):
-        t(x0, 4.335, title, 7.2, weight="bold")
-        ax.plot([x0, x1], [4.15, 4.15], color=INK, lw=.8, zorder=2)
+    def chevron(x0, x1, title, color):
+        y0, y1, tip = 4.07, 4.31, .09
+        ax.fill([x0, x1-tip, x1, x1-tip, x0, x0+tip], [y0, y0, (y0+y1)/2, y1, y1, (y0+y1)/2], color=color, lw=0, zorder=2)
+        t(x0+tip+.06, (y0+y1)/2-.005, title, 7.0, "white", "bold", va="center")
 
     mz, intensity = np.array(case["peaks"]).T
     single = np.array(target["single_match"])
@@ -179,101 +180,120 @@ def method(case):
             spec.spines[side].set_visible(False)
 
     def network(x, title, note, cut, matched):
-        t(x, 3.13, title, 7.2, ORANGE, "bold")
+        t(x, 3.10, title, 7.2, ORANGE, "bold")
         example = target["examples"][cut]
-        molecule(inset(x, 2.42, .98, .56), target["small"], example["atoms"], example["cut_bonds"],
+        molecule(inset(x-.03, 2.39, .90, .56), target["small"], example["atoms"], example["cut_bonds"],
                  target["bonds"], halo="#eec0a6", halo_lw=13, cut_w=3.6, cut_mask=7.4, crop=True)
-        spectrum(x+1.04, 2.46, .60, .50, matched, example["peak"])
-        t(x+1.64, 2.40, note, 6.2, MUTED, ha="right")
+        spectrum(x+.92, 2.44, .56, .50, matched, example["peak"])
+        t(x+1.48, 2.38, note, 6.2, MUTED, ha="right")
 
-    # A: the two inputs feed both experts, whose scores are added at each stage
+    # A: two kinds of evidence rank every candidate, then a sharper pair reranks the best 32
     heading(fig, .006, .988, "A", "TwinCut inference")
-    top, bottom, middle = 3.62, 2.72, 3.17
-    column(.05, 1.10, "Input")
-    column(1.48, 3.62, "Stage 1: all candidates")
-    column(3.94, 5.98, "Stage 2: top 32")
-    column(6.20, 7.01, "Ranking")
+    top, bottom, middle = 3.56, 2.68, 3.12
+    chevron(.04, 1.30, "Input", MUTED)
+    chevron(1.27, 4.03, "Stage 1: rank all candidates", INK)
+    chevron(4.00, 6.13, "Stage 2: rerank the top 32", INK)
+    chevron(6.10, 7.03, "Ranking", TEAL)
 
-    t(.05, 4.09, "measured spectrum", 6.4, MUTED)
-    spectrum(.07, 3.46, .98, .50)
-    t(.05, 3.24, "up to 256 candidates", 6.4, MUTED)
-    for y, name in ((2.67, "target"), (2.17, "rival")):
-        molecule(inset(.10, y, .92, .49), case["candidates"][name]["small"], crop=True)
-
-    ax.plot([1.27, 1.27], [bottom, top], color=INK, lw=.85, zorder=3)
-    arrow((1.10, top), (1.44, top))
-    arrow((1.10, bottom), (1.44, bottom))
-    dot(1.27, top)
-    dot(1.27, bottom)
+    t(.05, 3.99, "measured spectrum", 6.4, MUTED)
+    spectrum(.07, 3.40, .98, .46)
+    t(.05, 3.19, "up to 256 candidates", 6.4, MUTED)
+    for y, name in ((2.63, "target"), (2.15, "rival")):
+        molecule(inset(.10, y, .90, .48), case["candidates"][name]["small"], crop=True)
+    ax.plot([1.25, 1.25], [bottom, top], color=INK, lw=.95, zorder=3)
+    for y in (top, bottom):
+        arrow((1.10, y), (1.40, y))
+        dot(1.25, y)
 
     # fingerprint expert: the predicted bits above one candidate's bits
-    t(1.48, 4.06, "Fingerprint similarity", 7.2, BLUE, "bold")
+    t(1.46, 3.98, "Fingerprint similarity", 7.2, BLUE, "bold")
     predicted = np.array([1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1])
     candidate = np.array([1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0])
-    for y, label, bits in ((3.67, "predicted", predicted), (3.47, "candidate", candidate)):
-        t(1.48, y+.05, label, 6.2, MUTED, va="center")
+    for y, label, bits in ((3.61, "predicted", predicted), (3.41, "candidate", candidate)):
+        t(1.46, y+.05, label, 6.2, MUTED, va="center")
         for k, bit in enumerate(bits):
-            ax.add_patch(Circle((2.07+.091*k, y+.05), .036, fc=BLUE if bit else "white", ec=BLUE, lw=.55, zorder=3))
-    network(1.48, "Single-cut network", f"{single.sum()} of {len(mz)} peaks matched", "single", single)
-    network(3.94, "Two-cut network", f"{either.sum()} of {len(mz)} peaks matched", "ring", either)
+            ax.add_patch(Circle((2.03+.077*k, y+.05), .031, fc=BLUE if bit else "white", ec=BLUE, lw=.55, zorder=3))
+    network(1.46, "Single-cut network", f"{single.sum()} of {len(mz)} peaks matched", "single", single)
+    network(4.06, "Two-cut network", f"{either.sum()} of {len(mz)} peaks matched", "ring", either)
 
-    # the fingerprint scores serve both stages; the top 32 go to the second network
-    arrow((3.16, top), (5.82, top), (5.82, middle+.135), color=BLUE)
-    arrow((3.42, top), (3.42, middle+.135), color=BLUE)
-    dot(3.42, top, BLUE)
-    t(4.96, top+.05, "same fingerprint scores,\nrescaled within the 32", 6.4, BLUE, ha="center", va="bottom")
-    arrow((3.555, middle), (3.74, middle), (3.74, bottom), (3.90, bottom))
-    t(3.76, middle+.03, "top 32", 6.4, weight="bold", va="bottom")
-    for x, label in ((3.42, "$s_1$"), (5.82, "$s_2$")):
-        arrow((x-.24, bottom), (x, bottom), (x, middle-.135), color=ORANGE)
+    # the fingerprint scores serve both stages
+    left, right = 3.21, 5.80
+    arrow((2.98, top), (right, top), (right, middle+.125), color=BLUE)
+    arrow((left, top), (left, middle+.125), color=BLUE)
+    dot(left, top, BLUE)
+    t(4.88, top+.05, "same fingerprint scores,\nrescaled within the 32", 6.4, BLUE, ha="center", va="bottom")
+    for x, start, label in ((left, 3.00, "$s_1$"), (right, 5.60, "$s_2$")):
+        arrow((start, bottom), (x, bottom), (x, middle-.125), color=ORANGE)
         total(x, middle)
-        t(x+.05, bottom+.13, label, 6.8, ORANGE, va="center")
-        t(x+.05, top-.16, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.2, BLUE, va="center")
-    arrow((5.955, middle), (6.16, middle))
+        t(x-.05, bottom+.17, label, 6.8, ORANGE, va="center", ha="right")
+        t(x-.05, top-.16, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.2, BLUE, va="center", ha="right")
 
-    for rank, name, y, color in ((1, "target", 3.35, TEAL), (2, "rival", 2.58, MUTED)):
-        molecule(inset(6.20, y, .83, .50), case["candidates"][name]["small"], crop=True)
-        ax.add_patch(Circle((6.28, y+.59), .08, fc=color, ec="none", zorder=5))
-        t(6.28, y+.587, str(rank), 6.4, "white", "bold", ha="center", va="center")
-    t(6.41, 3.94, "reference", 6.2, TEAL, "bold", va="center")
-    for y in (2.48, 2.41, 2.34):
-        ax.add_patch(Circle((6.65, y), .014, fc=MUTED, ec="none", zorder=5))
+    # stage 1 ends in a ranked list: the reference sits 8th, and the list is cut at 32
+    first, _, final = target["ranks"]
+    x0, x1, y0, step = 3.50, 3.74, 3.40, .068
+    arrow((left+.125, middle), (x0-.035, middle))
+    for k in range(10):
+        ours = k + 1 == first
+        ax.add_patch(Rectangle((x0, y0-step*k), x1-x0, .042, fc=TEAL if ours else "#8d9ca5", ec="none", zorder=3))
+        if ours:
+            t(x0-.03, y0-step*k+.02, f"{first}th", 6.2, TEAL, "bold", ha="right", va="center")
+    for k in range(3):
+        ax.add_patch(Circle(((x0+x1)/2, y0-step*10.1-.045*k), .009, fc="#8d9ca5", ec="none", zorder=3))
+    cut = y0 - step*10.1 - .155
+    ax.plot([x0-.06, x1+.06], [cut, cut], color=INK, lw=.8, ls=(0, (2, 1.4)), zorder=3)
+    for k in range(4):
+        ax.add_patch(Rectangle((x0, cut-.085-step*k), x1-x0, .042, fc="#dfe5e8", ec="none", zorder=3))
+    ax.plot([x1+.04, x1+.08, x1+.08, x1+.04], [y0+.04, y0+.04, cut+.04, cut+.04], color=INK, lw=.8, zorder=3)
+    arrow((x1+.08, middle), (3.92, middle), (3.92, bottom), (4.04, bottom))
+    t(3.87, 3.34, "top 32", 6.4, weight="bold", va="center")
 
-    # B: the cuts the networks allow, and how one peak is scored against them
-    ax.plot([.04, 7.01], [2.12, 2.12], color=GRID, lw=.7)
-    heading(fig, .006, (2.05-low)/height, "B", "From a bond cut to a fragment score")
+    arrow((right+.125, middle), (6.10, middle))
+    for rank, name, y, color in ((final, "target", 3.27, TEAL), (2, "rival", 2.50, MUTED)):
+        molecule(inset(6.18, y, .83, .50), case["candidates"][name]["small"], crop=True)
+        ax.add_patch(Circle((6.26, y+.59), .08, fc=color, ec="none", zorder=5))
+        t(6.26, y+.587, str(rank), 6.4, "white", "bold", ha="center", va="center")
+    t(6.39, 3.86, "reference", 6.2, TEAL, "bold", va="center")
+    for y in (2.40, 2.33, 2.26):
+        ax.add_patch(Circle((6.60, y), .014, fc=MUTED, ec="none", zorder=5))
+
+    # B: the cuts the networks allow, and how the ring-cut piece is compared with its measured peak
+    ax.plot([.04, 7.01], [2.09, 2.09], color=GRID, lw=.7)
+    heading(fig, .006, (2.02-low)/height, "B", "From a bond cut to a fragment score")
     for x, name, title, note in (
-            (.05, "single", "Single cut", "one acyclic bond\n" r"$h\in\{-1,0,+1\}$"),
-            (1.56, "bridge", "Two bridge bonds", "keep the middle piece\n" r"$h\in\{-2,0,+2\}$"),
-            (3.07, "ring", "Two ring bonds", "keep either piece\n" r"$h\in\{-2,0,+2\}$")):
-        t(x+.70, 1.84, title, 7.0, weight="bold", ha="center")
+            (.03, "single", "Single cut", "one acyclic bond\n" r"$h\in\{-1,0,+1\}$"),
+            (1.49, "bridge", "Two bridge bonds", "keep the middle piece\n" r"$h\in\{-2,0,+2\}$"),
+            (2.95, "ring", "Two ring bonds", "keep either piece\n" r"$h\in\{-2,0,+2\}$")):
+        t(x+.70, 1.82, title, 7.0, weight="bold", ha="center")
         example = target["examples"][name]
-        molecule(inset(x+.05, .94, 1.30, .76), target["small"], example["atoms"], example["cut_bonds"],
+        molecule(inset(x+.05, .93, 1.30, .76), target["small"], example["atoms"], example["cut_bonds"],
                  target["bonds"], halo="#eec0a6", halo_lw=13, cut_w=3.2, cut_mask=6.6, crop=True)
         t(x+.70, .88, note, 6.4, MUTED, ha="center")
         peak = example.get("mz")
         t(x+.70, .65, f"matches peak $m/z$ {peak:.2f}" if peak else "matches no peak here", 6.4,
           ORANGE if peak else MUTED, "bold" if peak else "normal", ha="center")
-    ax.annotate("", xy=(4.80, 1.28), xytext=(4.54, 1.28),
-                arrowprops=dict(arrowstyle="-|>", color=INK, lw=.85, shrinkA=0, shrinkB=0, mutation_scale=7))
+    ax.annotate("", xy=(4.64, 1.30), xytext=(4.38, 1.30),
+                arrowprops=dict(arrowstyle="-|>", color=INK, lw=.95, shrinkA=0, shrinkB=0, mutation_scale=7))
 
-    t(5.93, 1.84, "One peak, all allowed masses", 7.0, weight="bold", ha="center")
-    win = inset(4.90, 1.08, 2.06, .64)
-    mass = np.linspace(-8, 8, 500)
-    parts = [h*np.exp(-.5*((mass-m)/.72)**2) for m, h in ((-2.5, .45), (-.3, 1.0), (2.1, .52))]
-    peak = sum(parts).max()
-    win.axvspan(-5, 5, color=PEACH, lw=0, zorder=0)
-    for part in parts:
-        win.plot(mass, part/peak*.9, color="#d3a992", lw=.7, zorder=2)
-    win.plot(mass, sum(parts)/peak, color=ORANGE, lw=1.1, zorder=3)
-    win.vlines(0, 0, 1.12, color=INK, lw=1.1, zorder=4)
-    win.text(.3, 1.04, "peak $m_j$", size=6.2, va="bottom")
-    win.text(-4.8, 1.04, r"$\pm5\sigma$", size=6.2, color=MUTED, va="bottom")
-    win.set(xlim=(-8, 8), ylim=(0, 1.28), xticks=[], yticks=[])
+    ring = target["examples"]["ring"]
+    measured, error = mz[ring["peak"]], ring["mass_error_mda"]
+    sigma = 1000 * max(.0025, ring["mz"] * 12e-6)
+    t(5.86, 1.82, "Compare its mass with the peak", 7.0, weight="bold", ha="center")
+    win = inset(4.78, 1.14, 2.16, .56)
+    mass = np.linspace(-18, 18, 600)
+    curve = np.exp(-.5*((mass+error)/sigma)**2)
+    win.axvspan(-5*sigma, 5*sigma, color=PEACH, lw=0, zorder=0)
+    win.fill_between(mass, curve, color="#eec0a6", lw=0, zorder=1)
+    win.plot(mass, curve, color=ORANGE, lw=1.1, zorder=3)
+    win.vlines(0, 0, 1.16, color=INK, lw=1.2, zorder=4)
+    win.text(-5.2, .55, f"predicted\n{measured-error/1000:.4f}", size=6.2, color=ORANGE, ha="right", va="center")
+    win.text(5.2, .55, f"measured\n{measured:.4f}", size=6.2, ha="left", va="center")
+    win.text(-5*sigma+.4, 1.06, r"$\pm5\sigma$", size=6.2, color=MUTED, va="bottom")
+    win.set(xlim=(-18, 18), ylim=(0, 1.3), xticks=[-10, 0, 10], yticks=[])
+    win.tick_params(axis="x", labelsize=5.8, length=2, pad=1.1)
     for side in ("top", "right", "left"):
         win.spines[side].set_visible(False)
-    win.set_xlabel(r"mass error ($\sigma$)", fontsize=6.2, labelpad=2)
-    t(5.93, .84, "fragment score $s$: intensity-weighted\nlog-likelihood over all peaks", 6.4, MUTED, ha="center")
+    win.set_xlabel("difference (mDa)", fontsize=6.2, labelpad=1)
+    t(5.86, .80, "fragment score $s$: intensity-weighted\nlog-likelihood over all peaks", 6.4, MUTED, ha="center")
     save(fig, "fig1_method")
 
 
