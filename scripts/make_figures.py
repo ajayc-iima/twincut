@@ -90,7 +90,12 @@ def molecule(ax, drawing, keep=None, cuts=(), bonds=(), halo=HALO, halo_lw=11,
     scale = min(ax.bbox.width/width, ax.bbox.height/height) * 72 / ax.figure.dpi
     xy = np.array(drawing["atom_xy"])
     if crop:
-        (left, upper), (right, lower) = xy.min(axis=0) - [27, 14], xy.max(axis=0) + [27, 14]
+        outline = []
+        for element in art.findall("{http://www.w3.org/2000/svg}path"):
+            pen = RecordingPen()
+            parse_path(element.attrib["d"], pen)
+            outline += [point for _, args in pen.value for point in args]
+        (left, upper), (right, lower) = np.min(outline, axis=0) - 5, np.max(outline, axis=0) + 5
         ax.set(xlim=(left, right), ylim=(lower, upper))
         scale = min(ax.bbox.width/(right-left), ax.bbox.height/(lower-upper)) * 72 / ax.figure.dpi
     if keep is not None:
@@ -127,7 +132,7 @@ def molecule(ax, drawing, keep=None, cuts=(), bonds=(), halo=HALO, halo_lw=11,
 
 
 def method(case):
-    height, low = 4.57, .05
+    height, low = 4.65, -.03
     fig = plt.figure(figsize=(W, height))
     ax = fig.add_axes([0, 0, 1, 1], xlim=(0, W), ylim=(low, low + height))
     ax.axis("off")
@@ -185,7 +190,7 @@ def method(case):
         for a, b in zip(columns, columns[1:]):
             for u in a:
                 for v in b:
-                    ax.plot(*zip(u, v), color=color, lw=.35, alpha=.45, zorder=2)
+                    ax.plot(*zip(u, v), color=color, lw=.55, alpha=.4, zorder=2)
         for column in columns:
             for u in column:
                 ax.add_patch(Circle(u, .036, fc="white", ec=color, lw=.85, zorder=4))
@@ -193,7 +198,7 @@ def method(case):
     def caption(x, y, text, color=MUTED):
         t(x, y, text, 6.0, color, ha="center")
 
-    nodes = np.array(target["small"]["atom_xy"])
+    nodes = np.array(target["thumb"]["atom_xy"])
     nodes = (nodes - (nodes.min(axis=0) + nodes.max(axis=0))/2) * [.0037, -.0037]
 
     def gnn(y, title, note, matched, pictured):
@@ -217,23 +222,23 @@ def method(case):
         spectrum(4.76, y-.24, .56, .50, matched, pictured)
         caption(5.04, y-.28, f"{matched.sum()} of {len(mz)}\npeaks matched")
 
-    def cut(y, name, lines, h=.44):
+    def cut(y, name, lines, h=.50):
         example = target["examples"][name]
-        molecule(inset(2.55, y-h/2, .72, h), target["small"], example["atoms"], example["cut_bonds"],
+        molecule(inset(2.56, y-h/2, .92, h), target["thumb"], example["atoms"], example["cut_bonds"],
                  target["bonds"], halo="#eec0a6", halo_lw=13, cut_w=3.6, cut_mask=7.4, crop=True)
-        t(3.25, y, lines, 6.0, va="center")
+        t(3.50, y, lines, 6.0, va="center")
 
     chevron(.04, 1.17, 4.36, "Input", MUTED)
     chevron(1.22, 7.03, 4.36, "Stage 1: rank all candidates", INK)
-    r1, r2, r3 = 3.78, 2.60, .80
+    r1, r2, r3 = 3.78, 2.60, .74
     middle = (r1+r2)/2
 
     # input: the spectrum and the candidates go to both experts
     t(.05, 4.27, "measured spectrum", 6.4, MUTED)
     spectrum(.07, 3.60, .92, .50)
     t(.05, 3.20, "up to 256 candidates", 6.4, MUTED)
-    for y, name in ((2.62, "target"), (2.12, "rival")):
-        molecule(inset(.08, y, .88, .46), case["candidates"][name]["small"], crop=True)
+    for y, name in ((2.57, "target"), (2.06, "rival")):
+        molecule(inset(.06, y, .94, .50), case["candidates"][name]["thumb"], crop=True)
     ax.plot([1.13, 1.13], [r2, r1], color=INK, lw=.95, zorder=3)
     for y in (r1, r2):
         arrow((1.02, y), (1.28, y))
@@ -241,17 +246,21 @@ def method(case):
 
     # MIST: peaks become formula tokens, the transformer relates them, and the output is a fingerprint
     t(1.30, 4.27, "MIST", 7.2, BLUE, "bold")
-    t(1.64, 4.262, "pretrained, frozen", 6.0, MUTED)
+    t(1.64, 4.262, "pretrained transformer, frozen", 6.0, MUTED)
     for k, label in enumerate((r"$\mathrm{C_6H_6N_3O^+}$", r"$\mathrm{C_5H_6N_3^+}$", r"$\mathrm{C_4H_5N_2^+}$", "precursor")):
-        y = r1 + .24 - .16*k
-        ax.add_patch(FancyBboxPatch((1.36, y-.056), .56, .112, boxstyle="round,pad=0,rounding_size=.056",
+        y = r1 + .2475 - .165*k
+        ax.add_patch(FancyBboxPatch((1.34, y-.068), .60, .136, boxstyle="round,pad=0,rounding_size=.068",
                                     fc=PALE, ec=BLUE, lw=.6, zorder=3))
-        t(1.64, y-.003, label, 5.6, BLUE, ha="center", va="center")
+        t(1.64, y-.003, label, 6.6 if "_" in label else 6.2, BLUE, ha="center", va="center")
     caption(1.64, r1-.38, "peaks with formulas")
-    arrow((2.02, r1), (2.24, r1), color=BLUE)
-    neurons(2.38, (5, 5, 5), r1, .135, .30, BLUE)
-    caption(2.68, r1-.38, "transformer")
-    arrow((3.08, r1), (3.30, r1), color=BLUE)
+    arrow((2.04, r1), (2.40, r1), color=BLUE)
+    attention = np.array([[.9, .3, .1, .5], [.2, .8, .4, .6], [.1, .5, .9, .3], [.7, .4, .2, 1.]])
+    shades = plt.matplotlib.colors.LinearSegmentedColormap.from_list("attention", [PALE, BLUE])
+    for k in range(4):  # the last of the four layers is drawn in front
+        for (a, b), value in np.ndenumerate(np.roll(attention, 3-k, axis=1)):
+            ax.add_patch(Rectangle((2.50+.06*(3-k)+.115*b, r1+.255-.06*k-.115*a), .115, .115, fc=shades(value), ec="white", lw=.5, zorder=2+.1*k))
+    caption(2.80, r1-.38, "4 self-attention layers")
+    arrow((3.20, r1), (3.38, r1), color=BLUE)
     predicted = [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1]
     candidate = [1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0]
     for y, bits in ((r1+.10, predicted), (r1-.10, candidate)):
@@ -263,14 +272,14 @@ def method(case):
     t(5.05, r1, "fingerprint\nsimilarity", 6.0, BLUE, ha="center", va="center")
 
     gnn(r2, "Single-cut GNN", "trained in this work, 3 seeds", single, target["examples"]["single"]["peak"])
-    cut(r2, "single", "single cut\n" r"$h\in\{-1,0,+1\}$", .52)
+    cut(r2, "single", "single\ncut")
 
     # stage 1 fuses three scores into a ranked list that is cut at 32
     x = 5.60
     for y in (r1, r2):
         arrow((5.36, y), (x, y), (x, middle+(.125 if y == r1 else -.125)), color=BLUE if y == r1 else ORANGE)
     total(x, middle)
-    t(x-.05, r1-.23, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.2, BLUE, va="center", ha="right")
+    t(x-.05, r1-.23, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.8, BLUE, va="center", ha="right")
     t(x-.05, r2+.22, "$s_1$", 6.8, ORANGE, va="center", ha="right")
     x0, x1, y0, step = 5.94, 6.18, 3.58, .068
     arrow((x+.125, middle), (x0-.035, middle))
@@ -296,9 +305,9 @@ def method(case):
     caption(.52, .30, "32 candidates")
     arrow((.74, r3), (1.28, r3))
     gnn(r3, "Two-cut GNN", "1 seed", either, target["examples"]["ring"]["peak"])
-    cut(r3+.44, "single", "single cut\n" r"$h\in\{-1,0,+1\}$", .40)
-    cut(r3, "bridge", "two bridge bonds\n" r"$h\in\{-2,0,+2\}$", .40)
-    cut(r3-.44, "ring", "two ring bonds\n" r"$h\in\{-2,0,+2\}$", .40)
+    cut(r3+.50, "single", "single\ncut", .48)
+    cut(r3, "bridge", "two bridge\nbonds", .48)
+    cut(r3-.50, "ring", "two ring\nbonds", .48)
 
     # the fingerprint scores serve both stages
     over = 1.91
@@ -307,13 +316,13 @@ def method(case):
     t(6.25, over-.04, "same scores, rescaled", 6.0, BLUE, ha="center")
     arrow((5.36, r3), (x-.125, r3), color=ORANGE)
     total(x, r3)
-    t(x-.05, r3+.36, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.2, BLUE, va="center", ha="right")
+    t(x-.05, r3+.40, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.8, BLUE, va="center", ha="right")
     t(5.41, r3+.10, "$s_2$", 6.8, ORANGE, va="center", ha="center")
 
     arrow((x+.125, r3), (5.94, r3))
     chevron(5.98, 7.03, 1.50, "Ranking", TEAL)
     for rank, name, y, color in ((1, "target", .80, TEAL), (2, "rival", .14, MUTED)):
-        molecule(inset(6.14, y-.02, .86, .50), case["candidates"][name]["small"], crop=True)
+        molecule(inset(6.10, y-.04, .94, .52), case["candidates"][name]["thumb"], crop=True)
         ax.add_patch(Circle((6.12, y+.52), .075, fc=color, ec="none", zorder=5))
         t(6.12, y+.517, str(rank), 6.2, "white", "bold", ha="center", va="center")
     t(6.24, 1.32, "reference", 6.2, TEAL, "bold", va="center")

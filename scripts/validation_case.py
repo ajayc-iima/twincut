@@ -25,15 +25,15 @@ from twoexpert.spectra import PROTON
 QUERY = "MassSpecGymID0237093"
 
 
-def draw(mol, small=False):
+def draw(mol, small=False, font=14, line=1.3):
     """Vector drawing and the drawing coordinates of every atom (for highlights added when plotting).
     The small drawing keeps atom labels legible when a structure is shown at thumbnail size."""
     pen = rdMolDraw2D.MolDraw2DSVG(200, 93) if small else rdMolDraw2D.MolDraw2DSVG(320, 148)
     pen.drawOptions().useBWAtomPalette()
     pen.drawOptions().clearBackground = False
     if small:
-        pen.drawOptions().fixedFontSize = 14
-        pen.drawOptions().bondLineWidth = 1.3
+        pen.drawOptions().fixedFontSize = font
+        pen.drawOptions().bondLineWidth = line
     rdMolDraw2D.PrepareAndDrawMolecule(pen, mol)
     pen.FinishDrawing()
     coords = [[round(c, 2) for c in pen.GetDrawCoords(i)] for i in range(mol.GetNumAtoms())]
@@ -157,6 +157,7 @@ def main():
         record.update(single_match=has_one.tolist(), additional_two_cut_match=(has_two & ~has_one).tolist(),
                       pieces=pieces)
         mol_records[name] = dict(**record, **draw(mol), small=draw(mol, small=True),
+                                 thumb=draw(mol, small=True, font=22, line=1.7),
                                  bonds=[[b.GetBeginAtomIdx(), b.GetEndAtomIdx()] for b in mol.GetBonds()])
     record = dict(identifier=QUERY, formula=row["formula"], precursor_mz=precursor, adduct=row["adduct"],
                   n_candidates=len(ids), n_shortlisted=int(shortlist.sum()),
