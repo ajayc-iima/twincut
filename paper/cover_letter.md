@@ -19,7 +19,7 @@ Suggested reviewers (at least four, none at an author's institution):
 
 Corresponding author: Ajay Choudhary, Plaksha University, Mohali, Punjab 140306, India; [room and hostel: add when submitting]; [phone]; ajay.pg26@plaksha.edu.in
 
-Funding: none. Competing interests: none. Author contributions: Ajay Choudhary developed the deep-learning models; Aayushi Chatterji contributed to the chemistry-informed model design, including the bond-cut hypotheses.
+Funding: none. Competing interests: none. Author contributions: Ajay Choudhary: Conceptualization, Methodology (deep learning), Software, Investigation, Formal analysis, Writing – original draft. Aayushi Chatterji: Methodology (chemistry-informed model design and bond-cut hypotheses), Writing – review & editing. Both authors approved the final manuscript.
 
 Sincerely,
 Ajay Choudhary
