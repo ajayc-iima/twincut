@@ -128,7 +128,6 @@ def method(case):
     ax = fig.add_axes([0, 0, 1, 1], xlim=(0, W), ylim=(low, low + height))
     ax.axis("off")
     target = case["candidates"]["target"]
-    first, _, final = target["ranks"]
 
     def t(x, y, s, size=6.4, color=INK, weight="normal", ha="left", va="top", style="normal"):
         ax.text(x, y, s, size=size, color=color, weight=weight, ha=ha, va=va, style=style, linespacing=1.2, zorder=6)
@@ -188,26 +187,32 @@ def method(case):
         ax.add_patch(Circle((1.24, y), .026, fc=INK, ec="none", zorder=5))
     module(1.48, top-.32, "Fingerprint similarity", "MIST fingerprint vs\neach candidate", PALE, BLUE)
     module(1.48, bottom-.32, "Single-cut network", "fragment masses vs\npeaks, 3 seeds", PEACH, ORANGE)
-    module(3.98, top-.32, "Fingerprint similarity", "same two scores,\nrescaled", PALE, BLUE)
+    module(3.98, top-.32, "Fingerprint similarity", "stage 1 scores,\nrescaled to the 32", PALE, BLUE)
     module(3.98, bottom-.32, "Two-cut network", "one- and two-cut\nmasses vs peaks", PEACH, ORANGE)
+    # the fingerprint scores serve both stages; the top 32 go to the second network
+    arrow((2.90, top), (3.97, top))
+    ax.add_patch(Circle((3.16, top), .026, fc=INK, ec="none", zorder=5))
+    t(3.65, top+.05, "reused", 6.4, BLUE, "bold", ha="center", va="bottom")
+    arrow((3.295, middle), (3.65, middle), (3.65, bottom), (3.97, bottom))
+    t(3.65, middle+.05, "top 32", 6.4, ORANGE, "bold", ha="center", va="bottom")
     for x, label in ((3.16, "$s_1$"), (5.66, "$s_2$")):
         arrow((x-.26, top), (x, top), (x, middle+.135))
         arrow((x-.26, bottom), (x, bottom), (x, middle-.135))
         total(x, middle)
         t(x+.05, bottom+.11, label, 6.8, va="center")
-        t(x+.05, top-.10, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.2, va="center")
-    arrow((3.295, middle), (3.89, middle))
-    t(3.64, middle+.05, "top 32", 6.4, ORANGE, "bold", ha="center", va="bottom")
+        t(x+.05, top-.165, r"$s^{\mathrm{bal}}$" "\n" r"$s^{\mathrm{wh}}$", 6.2, va="center")
     arrow((5.795, middle), (6.07, middle))
 
     box(6.08, 2.42, .93, 1.91, CARD, "none")
-    t(6.545, 4.255, "Ranked list", 6.9, weight="bold", ha="center")
-    molecule(inset(6.11, 3.52, .87, .52), target["small"])
-    t(6.545, 3.47, "reference", 6.2, MUTED, ha="center")
-    t(6.545, 3.22, f"rank {first}", 7.2, MUTED, ha="center")
-    t(6.545, 3.09, "after stage 1", 6.0, MUTED, ha="center")
-    t(6.545, 2.84, f"rank {final}", 8.6, TEAL, "bold", ha="center")
-    t(6.545, 2.68, "after stage 2", 6.0, TEAL, ha="center")
+    t(6.545, 4.255, "Final ranking", 6.9, weight="bold", ha="center")
+    for rank, name, y, color in ((1, "target", 3.50, TEAL), (2, "rival", 2.84, MUTED)):
+        drawing = case["candidates"][name]
+        molecule(inset(6.19, y, .80, .54), drawing.get("small", drawing))
+        ax.add_patch(Circle((6.185, y+.45), .075, fc=color, ec="none", zorder=5))
+        t(6.185, y+.447, str(rank), 6.2, "white", "bold", ha="center", va="center")
+    t(6.545, 3.50, "reference", 6.2, TEAL, "bold", ha="center")
+    for y in (2.72, 2.655, 2.59):
+        ax.add_patch(Circle((6.545, y), .014, fc=MUTED, ec="none", zorder=5))
 
     # B: the cuts the networks allow, and how one peak is scored against them
     ax.plot([.04, 7.01], [2.28, 2.28], color=GRID, lw=.7)
